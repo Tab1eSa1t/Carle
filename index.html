@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Carle</title>
+<meta name="description" content="Carle is a daily car guessing game in the spirit of Wordle. Guess a car and see how close its specs are to the mystery car.">
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
+<script defer src="/_vercel/insights/script.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0c0d10;--panel:#15161a;--panel2:#1b1c21;--line:#2a2c33;--ink:#ededf0;--mut:#8d909a;--acc:#ec6a2b;--hit:#2fbf71;--close:#e2b12c}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(16px,3vw)}
+header{border-bottom:1px solid #1d1f24}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:72px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:12px;font-weight:800;font-size:26px;letter-spacing:-.02em}
+.logo i{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:#3a1a0d}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:none;border:0;display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;color:#c9cbd2;min-height:44px}
+nav button:hover{background:#1a1b20}
+nav svg{width:20px;height:20px}
+.play{border:1px solid var(--line);border-radius:22px;background:var(--panel);margin-bottom:22px}
+.stage{position:relative;border-radius:21px 21px 0 0;overflow:hidden;background:radial-gradient(60% 70% at 50% 0%,#2a2b31 0%,#17181c 60%,#15161a 100%)}
+.play .card{border:0;border-radius:0 0 21px 21px;margin:0;padding-top:8px;background:transparent}
+.stage::before{content:"";position:absolute;inset:0;background:conic-gradient(from 180deg at 50% -10%,transparent 160deg,rgba(255,240,220,.08) 172deg,rgba(255,240,220,.12) 180deg,rgba(255,240,220,.08) 188deg,transparent 200deg);pointer-events:none}
+.stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:26%;background:linear-gradient(#111216,#15161a);border-top:1px solid #23252b;z-index:0}
+.stage svg{position:relative;z-index:1;display:block;width:100%;max-width:760px;margin:0 auto;height:auto}
+.stage h1{position:absolute;left:24px;top:18px;margin:0;z-index:2;font-size:clamp(28px,4.4vw,44px);line-height:1.05;letter-spacing:-.03em;font-weight:800}
+.stage h1 small{display:block;font-size:16px;font-weight:500;color:var(--mut);letter-spacing:0;margin-top:6px}
+.plate{position:absolute;right:20px;top:20px;z-index:2;background:#0e0f12cc;border:1px solid #2a2c33;border-radius:12px;padding:8px 14px;text-align:right;font-size:14px;color:var(--mut);max-width:50%}
+.plate b{display:block;color:var(--ink);font-size:18px}
+#blanket{transform-box:fill-box;transform-origin:70% 20%;transition:transform 1.5s cubic-bezier(.55,-0.2,.3,1),opacity 1.1s ease .45s}
+#blanket.off{transform:translate(380px,-300px) rotate(28deg) scale(.85);opacity:0}
+#blanket.tug{animation:tug .5s ease}
+@keyframes tug{30%{transform:translateY(-4px) skewX(-1.5deg)}60%{transform:translateY(1px) skewX(1deg)}}
+#car{opacity:0;transition:opacity .6s ease}
+#hemG{transition:opacity .5s}
+#car.on{opacity:1}
+.instant,.instant *{transition:none!important}
+.modes{display:flex;justify-content:center;margin:20px 0 16px}
+.seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:5px}
+.seg button{border:0;background:none;padding:10px 26px;border-radius:10px;font-weight:600;color:#c9cbd2;min-height:44px}
+.seg button.on{background:var(--acc);color:#fff}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,3vw,32px);margin-bottom:22px}
+.card h2{margin:0 0 18px;font-size:17px;font-weight:700;color:#d5d7dd}
+.row{display:flex;gap:12px;align-items:stretch}
+.field{position:relative;flex:1}
+.field svg{position:absolute;left:18px;top:50%;width:20px;height:20px;transform:translateY(-50%);color:var(--mut)}
+#q{width:100%;height:60px;border-radius:14px;border:2px solid #34363e;background:#101114;color:var(--ink);font:500 18px Inter,sans-serif;padding:0 16px 0 50px}
+#q:focus{border-color:var(--acc);outline:none}
+#go{border:0;background:var(--acc);color:#fff;font-weight:800;padding:0 28px;border-radius:14px;box-shadow:0 6px 24px #ec6a2b44;min-height:60px}
+#go:hover{filter:brightness(1.08)}
+#sug{position:absolute;left:0;right:0;top:66px;z-index:20;margin:0;padding:6px;list-style:none;background:#1c1d22;border:1px solid #34363e;border-radius:14px;max-height:340px;overflow:auto;box-shadow:0 18px 40px #0009}
+#sug li{display:flex;justify-content:space-between;gap:12px;padding:11px 12px;border-radius:9px;cursor:pointer}
+#sug li span{color:var(--mut);font-size:14px;white-space:nowrap}
+#sug li.hl,#sug li:hover{background:#2a2c33}
+#sug:empty{display:none}
+.att{display:flex;justify-content:space-between;align-items:center;margin-top:20px;font-size:14px;color:var(--mut);font-weight:600}
+.att b{font:700 18px 'JetBrains Mono',monospace;color:var(--ink)}
+.bar{height:6px;border-radius:6px;background:#26282e;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:6px;transition:width .4s}
+.res{display:none}
+.done .res{display:block}
+.done .row{display:none}
+.res p{margin:0 0 4px;font-size:clamp(22px,3vw,30px);font-weight:800;letter-spacing:-.02em}
+.res .sub{color:var(--mut);font-size:16px;font-weight:500;margin-bottom:16px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--panel2);padding:11px 20px;border-radius:12px;font-weight:700;min-height:44px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.g{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:clamp(16px,3vw,30px);margin-bottom:16px}
+.g.win{border-color:var(--hit)}
+.gh{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.gh .num{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#26282e;font-weight:700;font-size:14px;flex:none}
+.gh h3{margin:0;font-size:22px;line-height:1.15;letter-spacing:-.01em}
+.gh small{display:block;color:var(--mut);font-size:15px;font-weight:500}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.sp{border:1px solid #33353d;border-radius:14px;padding:14px 16px;background:var(--panel2);display:flex;flex-direction:column}
+.sp.s-hit{border-color:var(--hit);background:#2fbf7112}
+.sp.s-close{border-color:var(--close);background:#e2b12c10}
+.sp .lab{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;font-size:13px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;min-height:36px;align-items:flex-start;line-height:1.3}
+.sp .dir{color:#d5d7dd;text-align:right;white-space:nowrap;margin-left:auto}
+.trk{position:relative;height:8px;background:#2a2c33;border-radius:8px;margin:10px 0 14px}
+.trk i{position:absolute;left:0;top:0;bottom:0;border-radius:8px;background:#4a4d57}
+.trk b{position:absolute;top:50%;width:18px;height:18px;border-radius:50%;background:#6b6f7b;border:3px solid var(--panel);transform:translate(-50%,-50%)}
+.val{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 8px}
+.val em,.box em{margin-left:auto}
+.val strong{font:700 18px 'JetBrains Mono',monospace;white-space:nowrap}
+em{font-style:normal;font-size:13px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.box{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 10px;margin-top:auto;padding-top:8px}
+.box strong{font-size:18px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.s-hit .trk i,.s-hit .trk b{background:var(--hit)}
+.s-close .trk i,.s-close .trk b{background:var(--close)}
+.s-hit .dir,.s-hit em{color:var(--hit)}
+.s-close .dir{color:var(--close)}
+.s-close em{color:var(--close)}
+.empty{color:var(--mut);text-align:center;padding:10px 0 40px}
+.legend{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;color:var(--mut);font-size:14px;margin:-6px 0 22px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:7px;vertical-align:-1px;background:var(--c)}
+.ov{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.ov.open{display:flex}
+.modal{background:var(--panel);border:1px solid var(--line);border-radius:20px;max-width:520px;width:100%;max-height:90vh;overflow:auto;padding:28px;position:relative}
+.modal h2{margin:0 0 14px;font-size:26px;letter-spacing:-.02em}
+.modal p,.modal li{color:#c9cbd2}
+.x{position:absolute;right:12px;top:12px;width:44px;height:44px;border:0;background:none;font-size:24px;color:var(--mut)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center;margin-bottom:20px}
+.stats b{display:block;font:700 30px 'JetBrains Mono',monospace}
+.stats span{font-size:13px;color:var(--mut)}
+.dist div{display:flex;align-items:center;gap:8px;margin:5px 0;font:600 14px 'JetBrains Mono',monospace}
+.dist i{display:block;background:#3a3c44;color:#fff;text-align:right;padding:2px 8px;border-radius:5px;font-style:normal;min-width:28px}
+.dist i.me{background:var(--acc)}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.opt small{display:block;color:var(--mut);font-size:14px}
+#toast{position:fixed;left:50%;top:84px;transform:translateX(-50%);background:#ededf0;color:#111;font-weight:700;padding:12px 20px;border-radius:12px;z-index:60;opacity:0;transition:opacity .25s;pointer-events:none}
+#toast.show{opacity:1}
+footer{color:#5d606a;font-size:14px;text-align:center;padding:20px 0 40px}
+@media(max-width:600px){
+.stage h1{position:static;padding:18px 18px 0}
+.plate{position:static;max-width:none;margin:0 16px 14px;text-align:left}
+.row{flex-direction:column}
+#go{min-height:54px}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sp{padding:12px}
+nav button span{display:none}
+}
+@media(prefers-reduced-motion:reduce){#blanket,#car{transition-duration:.01s!important;transition-delay:0s!important}#blanket.tug{animation:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="logo"><i><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#ec6a2b" stroke-width="2.2" stroke-linecap="round"><path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/></svg></i>CARLE</div>
+  <nav>
+    <button id="bHelp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.5M12 17h.01" stroke-linecap="round"/></svg><span>How to Play</span></button>
+    <button id="bStats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4v16h16M8 16v-5M12 16V7M16 16v-3"/></svg><span>Stats</span></button>
+    <button id="bSet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 14.1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3.2V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Settings</span></button>
+  </nav>
+</div></header>
+
+<main class="wrap">
+  <div class="modes"><div class="seg" role="tablist"><button id="mDaily" class="on">Daily</button><button id="mUnl">Unlimited</button></div></div>
+
+  <div class="play">
+  <section class="stage" id="stage">
+    <h1>Guess the car.<small>Identify the mystery car from its specs.</small></h1>
+    <div class="plate" id="plate" hidden></div>
+    <svg viewBox="0 0 640 262" role="img" aria-label="Mystery car covered by a white blanket">
+      <defs>
+        <linearGradient id="sheet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdfdfe"/><stop offset=".6" stop-color="#e7e9ee"/><stop offset="1" stop-color="#bfc4cc"/></linearGradient>
+        <clipPath id="cover"><path id="coverP" d="M0,0H640V262H0Z"/></clipPath>
+        <clipPath id="reveal"><path id="revealP" clip-rule="evenodd" d="M-10,-10H650V272H-10Z M0,0H640V262H0Z"/></clipPath>
+        <clipPath id="sheetClip"><path d="M58,212 C52,190 60,168 84,160 C120,152 180,148 212,142 C246,110 286,94 330,92 C372,90 410,96 440,116 C466,132 490,146 520,152 C556,158 584,170 588,196 L592,214 C560,220 540,210 520,218 C500,224 480,212 456,221 C420,229 380,214 350,222 C320,230 290,214 260,222 C230,230 200,214 172,221 C140,227 110,212 90,220 C76,224 62,220 58,212 Z"/></clipPath>
+        <radialGradient id="shad"><stop offset="0" stop-color="#000" stop-opacity=".75"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+      </defs>
+      <ellipse cx="322" cy="236" rx="300" ry="16" fill="url(#shad)"/>
+      <g id="car" clip-path="url(#reveal)"></g>
+      <g id="blanket" clip-path="url(#cover)">
+        <circle cx="165" cy="200" r="34" fill="#0b0b0d"/><circle cx="480" cy="200" r="34" fill="#0b0b0d"/>
+        <path fill="url(#sheet)" d="M58,212 C52,190 60,168 84,160 C120,152 180,148 212,142 C246,110 286,94 330,92 C372,90 410,96 440,116 C466,132 490,146 520,152 C556,158 584,170 588,196 L592,214 C560,220 540,210 520,218 C500,224 480,212 456,221 C420,229 380,214 350,222 C320,230 290,214 260,222 C230,230 200,214 172,221 C140,227 110,212 90,220 C76,224 62,220 58,212 Z"/>
+        <g fill="none" stroke="#aeb4bd" stroke-width="2.2" stroke-linecap="round" opacity=".75">
+          <path d="M120,160 C126,182 116,200 128,220"/><path d="M220,146 C232,172 224,196 236,222"/><path d="M330,96 C318,140 338,182 326,224"/><path d="M440,118 C428,160 448,190 440,222"/><path d="M522,154 C512,180 528,200 518,218"/><path d="M276,112 C272,150 286,186 284,220" opacity=".5"/><path d="M392,96 C396,140 384,180 392,220" opacity=".5"/>
+        </g>
+        <path d="M238,126 C278,102 330,96 384,100" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".9"/>
+        <path d="M86,166 C130,156 180,152 210,148" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+      </g>
+      <g id="hemG" clip-path="url(#sheetClip)"><path id="hemS" fill="none" stroke="#8f96a1" stroke-width="3" opacity=".55" transform="translate(0,4)"/><path id="hemP" fill="none" stroke="#f4f5f8" stroke-width="6" stroke-linecap="round"/></g>
+    </svg>
+  </section>
+
+  <section class="card" id="panel">
+    <h2 id="ptitle">Daily challenge</h2>
+    <div class="row">
+      <div class="field">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <input id="q" type="text" autocomplete="off" spellcheck="false" placeholder="Type a car, e.g. Audi RS4" aria-label="Car to guess">
+        <ul id="sug" role="listbox"></ul>
+      </div>
+      <button id="go">GUESS</button>
+    </div>
+    <div class="res" id="res"><p id="rTitle"></p><div class="sub" id="rSub"></div><div class="btns"><button class="btn pri" id="bNext">New car</button><button class="btn" id="bStats2">Stats</button></div></div>
+    <div class="att"><span id="attL">Today's attempts</span><b id="attN">0 / 10</b></div>
+    <div class="bar"><i id="attB" style="width:0"></i></div>
+  </section>
+  </div>
+
+  <div class="legend"><span style="--c:var(--hit)">Match</span><span style="--c:var(--close)">Close</span><span style="--c:#4a4d57">Different</span></div>
+  <section id="guesses"></section>
+</main>
+<footer>Specs are approximate factory figures for each model's typical version.</footer>
+
+<div class="ov" id="ovHelp"><div class="modal"><button class="x" data-close>&times;</button>
+  <h2>How to play</h2>
+  <p>Guess the mystery car in 10 tries. Every guess shows its specs compared with the hidden car:</p>
+  <ul>
+    <li><b style="color:var(--hit)">Green</b> means the spec matches exactly.</li>
+    <li><b style="color:var(--close)">Amber</b> means close: within 3 years, 10% power or torque, 0.4 L, 2 cylinders, 0.5 s, 15 km/h, or the same continent.</li>
+    <li>Arrows tell you whether the target figure is higher or lower.</li>
+    <li>The slider shows where the value sits among every car in the game.</li>
+    <li>Every wrong guess lifts the blanket a little more: wheels first, then the lights, then the roofline.</li>
+  </ul>
+  <p>Solve it, or run out of tries, and the blanket comes off. A new daily car arrives at midnight; Unlimited lets you keep playing.</p>
+</div></div>
+<div class="ov" id="ovStats"><div class="modal"><button class="x" data-close>&times;</button>
+  <h2>Daily statistics</h2><div class="stats" id="sNums"></div><h3 style="margin:0 0 8px;font-size:16px">Guess distribution</h3><div class="dist" id="sDist"></div>
+  <p id="sNext" style="margin-top:18px"></p>
+</div></div>
+<div class="ov" id="ovSet"><div class="modal"><button class="x" data-close>&times;</button>
+  <h2>Settings</h2>
+  <div class="opt"><div>Units<small>Torque and top speed in metric or imperial</small></div><div class="seg"><button id="uMet">Metric</button><button id="uImp">Imperial</button></div></div>
+  <div class="opt"><div>Reset statistics<small>Clears daily streaks and distribution</small></div><button class="btn" id="bReset">Reset</button></div>
+</div></div>
+<div id="toast"></div>
+
+<script>
+{
+const ASP={N:'Naturally Aspirated',T:'Turbocharged',S:'Supercharged',E:'Electric'},TR={M:'Manual',A:'Automatic',D:'Dual-clutch'};
+const D=[
+['Audi RS4 B7 Base',2006,2005,2008,'Germany',420,430,4.2,8,'N',4.8,250,'AWD','M','Sedan','#8a8f98'],
+['BMW M3 E46',2001,2000,2006,'Germany',343,365,3.2,6,'N',5.2,250,'RWD','M','Coupe','#2f5fa8'],
+['BMW M3 E92',2008,2007,2013,'Germany',420,400,4.0,8,'N',4.8,250,'RWD','M','Coupe','#d9dbde'],
+['BMW M5 E39',1999,1998,2003,'Germany',400,500,4.9,8,'N',5.3,250,'RWD','M','Sedan','#1f2d4a'],
+['BMW M2 Competition',2019,2018,2020,'Germany',410,550,3.0,6,'T',4.4,280,'RWD','M','Coupe','#2a6fdb'],
+['BMW X5 M F95',2020,2019,2024,'Germany',600,750,4.4,8,'T',3.9,250,'AWD','A','SUV','#26282c'],
+['BMW i8',2015,2014,2020,'Germany',374,570,1.5,3,'T',4.4,250,'AWD','A','Coupe','#e4e6e9',1],
+['Mercedes-AMG C63 W204',2009,2008,2014,'Germany',457,600,6.2,8,'N',4.5,250,'RWD','A','Sedan','#3a3d42'],
+['Mercedes-AMG G63',2019,2018,2024,'Germany',585,850,4.0,8,'T',4.5,220,'AWD','A','SUV','#1c1d20'],
+['Mercedes-AMG E63 S Estate S213',2018,2017,2023,'Germany',612,850,4.0,8,'T',3.6,250,'AWD','A','Wagon','#4a4f57'],
+['Mercedes-Benz SLS AMG',2011,2010,2014,'Germany',571,650,6.2,8,'N',3.8,317,'RWD','D','Coupe','#c8102e'],
+['Mercedes-Benz 300SL Gullwing',1955,1954,1957,'Germany',215,274,3.0,6,'N',8.8,260,'RWD','M','Coupe','#b9bdc3'],
+['Porsche 911 Carrera 997',2006,2004,2008,'Germany',325,370,3.6,6,'N',5.0,285,'RWD','M','Coupe','#b9bdc3'],
+['Porsche 911 GT3 992',2022,2021,2024,'Germany',510,470,4.0,6,'N',3.4,318,'RWD','D','Coupe','#6fb83a'],
+['Porsche 911 Turbo S 992',2021,2020,2024,'Germany',650,800,3.7,6,'T',2.7,330,'AWD','D','Coupe','#4a4f57'],
+['Porsche Cayenne Turbo',2018,2017,2023,'Germany',550,770,4.0,8,'T',4.1,286,'AWD','A','SUV','#2b3a55'],
+['Porsche Taycan Turbo S',2020,2019,2024,'Germany',761,1050,0,0,'E',2.8,260,'AWD','A','Sedan','#dfe2e5'],
+['Porsche Boxster S 981',2013,2012,2016,'Germany',315,360,3.4,6,'N',5.1,279,'RWD','M','Convertible','#d4a017'],
+['Audi R8 V10',2010,2009,2015,'Germany',525,530,5.2,10,'N',3.9,316,'AWD','M','Coupe','#eceef0',1],
+['Audi TT RS 8J',2010,2009,2014,'Germany',340,450,2.5,5,'T',4.6,250,'AWD','M','Coupe','#e3a21a'],
+['Audi RS6 Avant C8',2020,2019,2024,'Germany',600,800,4.0,8,'T',3.6,250,'AWD','A','Wagon','#6b7078'],
+['Audi Quattro',1982,1980,1991,'Germany',200,285,2.1,5,'T',7.1,220,'AWD','M','Coupe','#b3121a'],
+['Volkswagen Golf GTI Mk5',2006,2004,2009,'Germany',200,280,2.0,4,'T',7.2,235,'FWD','M','Hatchback','#c8102e'],
+['Volkswagen Golf GTI Mk8',2021,2020,2024,'Germany',245,370,2.0,4,'T',6.3,250,'FWD','D','Hatchback','#d7d9dc'],
+['Volkswagen Golf R Mk7',2015,2014,2019,'Germany',300,380,2.0,4,'T',4.9,250,'AWD','D','Hatchback','#1f4fa0'],
+['Ferrari F40',1988,1987,1992,'Italy',478,577,2.9,8,'T',4.1,324,'RWD','M','Coupe','#d40000',1],
+['Ferrari Testarossa',1986,1984,1991,'Italy',390,490,4.9,12,'N',5.8,290,'RWD','M','Coupe','#c8102e',1],
+['Ferrari 458 Italia',2011,2009,2015,'Italy',570,540,4.5,8,'N',3.4,325,'RWD','D','Coupe','#d40000',1],
+['Ferrari 488 GTB',2016,2015,2019,'Italy',670,760,3.9,8,'T',3.0,330,'RWD','D','Coupe','#e6c200',1],
+['Ferrari SF90 Stradale',2020,2019,2024,'Italy',1000,800,4.0,8,'T',2.5,340,'AWD','D','Coupe','#c8102e',1],
+['Ferrari 812 Superfast',2018,2017,2023,'Italy',800,718,6.5,12,'N',2.9,340,'RWD','D','Coupe','#b00010'],
+['Lamborghini Huracán LP610-4',2015,2014,2019,'Italy',610,560,5.2,10,'N',3.2,325,'AWD','D','Coupe','#8fcf35',1],
+['Lamborghini Aventador LP700-4',2012,2011,2016,'Italy',700,690,6.5,12,'N',2.9,350,'AWD','A','Coupe','#f29f05',1],
+['Lamborghini Countach LP5000 QV',1986,1985,1988,'Italy',455,500,5.2,12,'N',4.9,295,'RWD','M','Coupe','#e7e7e7',1],
+['Lamborghini Urus',2019,2018,2024,'Italy',650,850,4.0,8,'T',3.6,305,'AWD','A','SUV','#f5c400'],
+['Pagani Zonda C12 S',2002,2002,2005,'Italy',555,750,7.3,12,'N',3.7,345,'RWD','M','Coupe','#8b9fbf',1],
+['Alfa Romeo Giulia Quadrifoglio',2017,2016,2024,'Italy',510,600,2.9,6,'T',3.9,307,'RWD','A','Sedan','#b0141c'],
+['Abarth 595',2017,2016,2024,'Italy',165,230,1.4,4,'T',7.3,218,'FWD','M','Hatchback','#d5d7d9'],
+['Lancia Delta HF Integrale Evo',1992,1991,1994,'Italy',210,300,2.0,4,'T',5.7,220,'AWD','M','Hatchback','#c8102e'],
+['McLaren F1',1994,1992,1998,'United Kingdom',627,650,6.1,12,'N',3.2,386,'RWD','M','Coupe','#9aa0a6',1],
+['McLaren 720S',2018,2017,2023,'United Kingdom',720,770,4.0,8,'T',2.9,341,'RWD','D','Coupe','#ff7a00',1],
+['Aston Martin DB11 V12',2017,2016,2023,'United Kingdom',608,700,5.2,12,'T',3.9,322,'RWD','A','Coupe','#2e5e4e'],
+['Aston Martin V8 Vantage',2006,2005,2017,'United Kingdom',385,410,4.3,8,'N',5.0,280,'RWD','M','Coupe','#3d4f6e'],
+['Jaguar F-Type R',2015,2014,2020,'United Kingdom',550,680,5.0,8,'S',4.0,300,'AWD','A','Coupe','#1b5e3b'],
+['Jaguar E-Type Series 1',1962,1961,1968,'United Kingdom',265,350,3.8,6,'N',7.0,240,'RWD','M','Convertible','#9e1b1b'],
+['Land Rover Defender 110 P400',2021,2020,2024,'United Kingdom',400,550,3.0,6,'T',6.1,191,'AWD','A','SUV','#6f7a5a'],
+['Range Rover Sport SVR',2019,2015,2022,'United Kingdom',575,700,5.0,8,'S',4.5,283,'AWD','A','SUV','#2c2f33'],
+['Mini Cooper S R53',2003,2001,2006,'United Kingdom',163,210,1.6,4,'S',7.4,218,'FWD','M','Hatchback','#1b6e3b'],
+['Lotus Elise S2',2002,2001,2011,'United Kingdom',120,165,1.8,4,'N',6.1,200,'RWD','M','Convertible','#e8c100'],
+['Rolls-Royce Phantom VIII',2018,2017,2024,'United Kingdom',571,900,6.75,12,'T',5.3,250,'RWD','A','Sedan','#1a1a1c'],
+['Bentley Continental GT',2018,2018,2024,'United Kingdom',635,900,6.0,12,'T',3.7,333,'AWD','D','Coupe','#5a3530'],
+['Toyota Supra A80 Turbo',1996,1993,2002,'Japan',320,427,3.0,6,'T',4.9,250,'RWD','M','Coupe','#e36c0a'],
+['Toyota GR Supra 3.0',2020,2019,2024,'Japan',340,500,3.0,6,'T',4.3,250,'RWD','A','Coupe','#c8102e'],
+['Toyota GR Yaris',2021,2020,2024,'Japan',261,360,1.6,3,'T',5.5,230,'AWD','M','Hatchback','#e9eaec'],
+['Toyota Corolla AE86 Trueno',1985,1983,1987,'Japan',128,149,1.6,4,'N',8.5,190,'RWD','M','Hatchback','#f2f2f2'],
+['Toyota Land Cruiser 300',2022,2021,2024,'Japan',415,650,3.4,6,'T',6.7,210,'AWD','A','SUV','#cfc9bb'],
+['Toyota Prius XW30',2010,2009,2015,'Japan',136,142,1.8,4,'N',10.4,180,'FWD','A','Hatchback','#9fb4c7'],
+['Toyota Hilux 2.8 D-4D',2017,2015,2024,'Japan',204,500,2.8,4,'T',10.0,175,'AWD','A','Pickup','#7b8288'],
+['Lexus LFA',2011,2010,2012,'Japan',560,480,4.8,10,'N',3.7,325,'RWD','A','Coupe','#f2f3f5'],
+['Nissan Skyline GT-R R34',2000,1999,2002,'Japan',280,392,2.6,6,'T',4.9,250,'AWD','M','Coupe','#2b56a8'],
+['Nissan GT-R R35',2009,2007,2024,'Japan',485,588,3.8,6,'T',3.5,311,'AWD','D','Coupe','#9aa3ad'],
+['Nissan 350Z',2004,2002,2009,'Japan',287,363,3.5,6,'N',5.9,250,'RWD','M','Coupe','#e5a00d'],
+['Nissan Leaf ZE1',2018,2017,2024,'Japan',150,320,0,0,'E',7.9,144,'FWD','A','Hatchback','#2f80c9'],
+['Honda Civic Type R FK8',2018,2017,2021,'Japan',320,400,2.0,4,'T',5.8,272,'FWD','M','Hatchback','#e8e8e8'],
+['Honda NSX NA1',1991,1990,2005,'Japan',274,284,3.0,6,'N',5.7,270,'RWD','M','Coupe','#c8102e',1],
+['Honda S2000',2001,1999,2009,'Japan',240,208,2.0,4,'N',6.2,240,'RWD','M','Convertible','#d9d9d9'],
+['Mazda MX-5 Miata NA',1991,1989,1997,'Japan',116,136,1.6,4,'N',8.6,190,'RWD','M','Convertible','#c8102e'],
+['Mazda RX-7 FD',1993,1992,2002,'Japan',255,294,1.3,2,'T',5.3,250,'RWD','M','Coupe','#e5a00d'],
+['Mitsubishi Lancer Evolution IX',2006,2005,2007,'Japan',286,392,2.0,4,'T',5.0,250,'AWD','M','Sedan','#c8102e'],
+['Subaru Impreza WRX STI GD',2004,2004,2007,'Japan',300,407,2.5,4,'T',5.4,255,'AWD','M','Sedan','#1e3f9a'],
+['Subaru BRZ ZD8',2022,2021,2024,'Japan',231,250,2.4,4,'N',6.3,226,'RWD','M','Coupe','#2f6fd1'],
+['Hyundai i30 N',2018,2017,2024,'South Korea',275,353,2.0,4,'T',6.1,250,'FWD','M','Hatchback','#4f8fbf'],
+['Hyundai Ioniq 5 N',2024,2023,2025,'South Korea',650,770,0,0,'E',3.5,260,'AWD','A','SUV','#4b6b8a'],
+['Kia Stinger GT',2018,2017,2023,'South Korea',370,510,3.3,6,'T',4.9,270,'RWD','A','Sedan','#c3451b'],
+['Ford Mustang GT S550',2018,2015,2023,'USA',460,569,5.0,8,'N',4.3,250,'RWD','M','Coupe','#1d4ea3'],
+['Ford Mustang Boss 302',1969,1969,1970,'USA',290,393,5.0,8,'N',6.9,190,'RWD','M','Coupe','#e57200'],
+['Ford F-150 Raptor',2019,2017,2020,'USA',450,691,3.5,6,'T',5.9,172,'AWD','A','Pickup','#3b4148'],
+['Ford GT',2017,2017,2022,'USA',647,746,3.5,6,'T',3.0,348,'RWD','D','Coupe','#1d4ea3',1],
+['Ford Focus RS Mk3',2016,2016,2018,'USA',350,440,2.3,4,'T',4.7,266,'AWD','M','Hatchback','#4a7cc1'],
+['Chevrolet Corvette C8 Stingray',2020,2020,2024,'USA',495,637,6.2,8,'N',3.0,312,'RWD','D','Coupe','#d8261c',1],
+['Chevrolet Corvette C2 Sting Ray',1963,1963,1967,'USA',360,477,5.4,8,'N',6.0,230,'RWD','M','Coupe','#b3121a'],
+['Chevrolet Camaro ZL1',2017,2017,2024,'USA',650,881,6.2,8,'S',3.6,318,'RWD','A','Coupe','#e5b700'],
+['Dodge Challenger SRT Hellcat',2015,2015,2023,'USA',717,881,6.2,8,'S',3.6,320,'RWD','A','Coupe','#5b2a86'],
+['Dodge Viper GTS',2013,2013,2017,'USA',640,814,8.4,10,'N',3.5,332,'RWD','M','Coupe','#1e3a8a'],
+['Ram 1500 TRX',2021,2021,2024,'USA',702,881,6.2,8,'S',3.7,190,'AWD','A','Pickup','#202124'],
+['Jeep Wrangler Rubicon JL',2019,2018,2024,'USA',285,353,3.6,6,'N',8.0,180,'AWD','A','SUV','#ef7a1a'],
+['Cadillac CT5-V Blackwing',2022,2022,2024,'USA',668,893,6.2,8,'S',3.7,322,'RWD','M','Sedan','#3a3f47'],
+['Tesla Model S Plaid',2022,2021,2024,'USA',1020,1420,0,0,'E',2.1,322,'AWD','A','Sedan','#c8102e'],
+['Tesla Model 3 Long Range',2021,2017,2023,'USA',366,493,0,0,'E',4.4,233,'AWD','A','Sedan','#e9e9e9'],
+['Rivian R1T Quad-Motor',2022,2021,2024,'USA',835,1231,0,0,'E',3.0,201,'AWD','A','Pickup','#2f5d50'],
+['Bugatti Veyron 16.4',2006,2005,2011,'France',1001,1250,8.0,16,'T',2.5,407,'AWD','D','Coupe','#2a3d66',1],
+['Bugatti Chiron',2017,2016,2022,'France',1500,1600,8.0,16,'T',2.4,420,'AWD','D','Coupe','#1f4fa0',1],
+['Peugeot 205 GTI 1.9',1988,1986,1994,'France',130,161,1.9,4,'N',7.8,205,'FWD','M','Hatchback','#c8102e'],
+['Renault Clio V6 Phase 2',2004,2003,2005,'France',255,300,3.0,6,'N',5.8,246,'RWD','M','Hatchback','#2a62b8'],
+['Renault Mégane RS 275 Trophy',2015,2014,2016,'France',275,360,2.0,4,'T',5.8,255,'FWD','M','Hatchback','#f2c200'],
+['Alpine A110',2018,2017,2024,'France',252,320,1.8,4,'T',4.5,250,'RWD','D','Coupe','#2c5aa0',1],
+['Koenigsegg Agera RS',2016,2015,2018,'Sweden',1360,1371,5.0,8,'T',2.8,447,'RWD','D','Coupe','#e8e8e8',1],
+['Volvo 240 Estate',1985,1974,1993,'Sweden',114,185,2.3,4,'N',12.0,175,'RWD','M','Wagon','#7a1f2b'],
+['Volvo XC90 T8',2020,2015,2024,'Sweden',390,640,2.0,4,'T',5.8,230,'AWD','A','SUV','#2f3a4a'],
+['Škoda Octavia RS Combi Mk3',2015,2013,2020,'Czechia',230,350,2.0,4,'T',6.7,250,'FWD','M','Wagon','#c0c4c8'],
+['BMW M4 Competition G82',2021,2021,2024,'Germany',510,650,3.0,6,'T',3.9,290,'RWD','A','Coupe','#4f7f3a'],
+['BMW 330i G20',2019,2019,2024,'Germany',258,400,2.0,4,'T',5.8,250,'RWD','A','Sedan','#2b4a7a'],
+['BMW Z4 M40i G29',2019,2019,2024,'Germany',340,500,3.0,6,'T',4.5,250,'RWD','A','Convertible','#c8102e'],
+['Mercedes-AMG A45 S',2020,2019,2024,'Germany',421,500,2.0,4,'T',3.9,270,'AWD','D','Hatchback','#e9e9e9'],
+['Mercedes-AMG GT R',2017,2017,2021,'Germany',585,700,4.0,8,'T',3.6,318,'RWD','D','Coupe','#5c8f3a'],
+['Mercedes-Benz S 500 W221',2006,2005,2013,'Germany',388,530,5.5,8,'N',5.4,250,'RWD','A','Sedan','#1d1f24'],
+['Porsche 718 Cayman GT4',2020,2019,2023,'Germany',420,420,4.0,6,'N',4.4,304,'RWD','M','Coupe','#d9dbde',1],
+['Porsche Carrera GT',2004,2003,2006,'Germany',612,590,5.7,10,'N',3.9,330,'RWD','M','Convertible','#b9bdc3'],
+['Porsche Macan GTS',2022,2021,2024,'Germany',440,550,2.9,6,'T',4.3,272,'AWD','D','SUV','#7a1f2b'],
+['Audi RS3 8Y',2022,2021,2024,'Germany',400,500,2.5,5,'T',3.8,290,'AWD','D','Sedan','#2a7d3a'],
+['Audi e-tron GT RS',2022,2021,2024,'Germany',646,830,0,0,'E',3.3,250,'AWD','A','Sedan','#3a4a5a'],
+['Volkswagen Polo GTI',2018,2017,2024,'Germany',207,320,2.0,4,'T',6.7,238,'FWD','D','Hatchback','#c8102e'],
+['Volkswagen Touareg V8 TDI',2020,2019,2023,'Germany',421,900,4.0,8,'T',4.9,250,'AWD','A','SUV','#3a3d42'],
+['Ferrari 296 GTB',2022,2022,2024,'Italy',830,740,3.0,6,'T',2.9,330,'RWD','D','Coupe','#c8102e',1],
+['Ferrari Roma',2020,2020,2024,'Italy',620,760,3.9,8,'T',3.4,320,'RWD','D','Coupe','#7f8a96'],
+['Ferrari Enzo',2003,2002,2004,'Italy',660,657,6.0,12,'N',3.3,350,'RWD','A','Coupe','#d40000',1],
+['Lamborghini Diablo VT',1994,1993,1998,'Italy',492,580,5.7,12,'N',4.1,325,'AWD','M','Coupe','#6a2a8a',1],
+['Maserati MC20',2021,2020,2024,'Italy',630,730,3.0,6,'T',2.9,325,'RWD','D','Coupe','#e9e9e9',1],
+['Fiat Panda 4x4 TwinAir',2013,2012,2024,'Italy',85,145,0.9,2,'T',12.1,167,'AWD','M','Hatchback','#5f8f3a'],
+['McLaren P1',2014,2013,2015,'United Kingdom',916,900,3.8,8,'T',2.8,350,'RWD','D','Coupe','#f2c200',1],
+['McLaren Senna',2018,2018,2019,'United Kingdom',800,800,4.0,8,'T',2.8,335,'RWD','D','Coupe','#e9e9e9',1],
+['Aston Martin DB5',1964,1963,1965,'United Kingdom',282,390,4.0,6,'N',8.0,233,'RWD','M','Coupe','#b9bdc3'],
+['Lotus Evora GT',2020,2019,2021,'United Kingdom',416,430,3.5,6,'S',4.0,301,'RWD','M','Coupe','#e3a21a',1],
+['Mini John Cooper Works GP',2020,2020,2021,'United Kingdom',306,450,2.0,4,'T',5.2,265,'FWD','A','Hatchback','#5f6670'],
+['Toyota GR86',2022,2021,2024,'Japan',231,250,2.4,4,'N',6.3,226,'RWD','M','Coupe','#c8102e'],
+['Toyota RAV4 Hybrid',2019,2018,2024,'Japan',222,221,2.5,4,'N',8.1,180,'AWD','A','SUV','#8a9aa8'],
+['Toyota Celica GT-Four ST205',1995,1994,1999,'Japan',255,304,2.0,4,'T',5.9,245,'AWD','M','Coupe','#e9e9e9'],
+['Nissan Silvia S15 Spec-R',2000,1999,2002,'Japan',250,275,2.0,4,'T',5.5,240,'RWD','M','Coupe','#f2c200'],
+['Nissan Patrol Y62',2012,2010,2024,'Japan',400,560,5.6,8,'N',6.6,210,'AWD','A','SUV','#e6e2d8'],
+['Honda Civic Type R FL5',2023,2022,2024,'Japan',329,420,2.0,4,'T',5.4,275,'FWD','M','Hatchback','#2f5fa8'],
+['Honda NSX NC1',2017,2016,2022,'Japan',581,646,3.5,6,'T',2.9,307,'AWD','D','Coupe','#c8102e',1],
+['Mazda RX-8',2004,2003,2012,'Japan',231,211,1.3,2,'N',6.4,235,'RWD','M','Coupe','#2f5fa8'],
+['Mazda MX-5 ND 2.0',2019,2015,2024,'Japan',184,205,2.0,4,'N',6.5,219,'RWD','M','Convertible','#a3121c'],
+['Subaru Forester XT',2009,2008,2012,'Japan',230,320,2.5,4,'T',6.9,221,'AWD','A','SUV','#3a5a3a'],
+['Kia EV6 GT',2023,2022,2024,'South Korea',585,740,0,0,'E',3.5,260,'AWD','A','SUV','#8a9a5a'],
+['Genesis G70 3.3T',2019,2017,2024,'South Korea',370,510,3.3,6,'T',4.7,270,'RWD','A','Sedan','#3a3d42'],
+['Chevrolet Silverado 1500 6.2',2019,2019,2024,'USA',420,624,6.2,8,'N',5.9,180,'AWD','A','Pickup','#b3121a'],
+['Ford Bronco Raptor',2022,2022,2024,'USA',418,597,3.0,6,'T',6.5,160,'AWD','A','SUV','#ef7a1a'],
+['Ford Mustang Mach-E GT',2021,2021,2024,'USA',487,860,0,0,'E',3.7,200,'AWD','A','SUV','#1d4ea3'],
+['Ford Mustang Shelby GT500',2020,2020,2022,'USA',760,847,5.2,8,'S',3.5,290,'RWD','D','Coupe','#2a5fc0'],
+['Dodge Charger SRT Hellcat',2015,2015,2023,'USA',717,881,6.2,8,'S',3.7,328,'RWD','A','Sedan','#1d1f24'],
+['Tesla Model Y Performance',2021,2020,2024,'USA',456,660,0,0,'E',3.7,250,'AWD','A','SUV','#e9e9e9'],
+['Cadillac Escalade',2021,2021,2024,'USA',420,624,6.2,8,'N',6.1,180,'AWD','A','SUV','#1a1a1c'],
+['Citroën DS3 Racing',2011,2010,2012,'France',207,275,1.6,4,'T',6.5,235,'FWD','M','Hatchback','#1a1a1c'],
+['Peugeot 308 GTi',2016,2015,2021,'France',270,330,1.6,4,'T',6.0,250,'FWD','M','Hatchback','#c8102e'],
+['Koenigsegg Jesko',2022,2021,2024,'Sweden',1600,1500,5.0,8,'T',2.5,440,'RWD','D','Coupe','#e9e9e9',1],
+['Polestar 2 Dual Motor',2021,2020,2024,'Sweden',408,660,0,0,'E',4.7,205,'AWD','A','Sedan','#9aa3ad'],
+['Škoda Fabia RS',2011,2010,2014,'Czechia',180,250,1.4,4,'T',7.3,224,'FWD','D','Hatchback','#e9e9e9'],
+['Dacia Duster TCe 130',2019,2018,2024,'Romania',130,240,1.3,4,'T',10.9,190,'FWD','M','SUV','#c86a1a'],
+['BMW M3 E30',1988,1986,1991,'Germany',200,240,2.3,4,'N',6.9,235,'RWD','M','Coupe','#e8e8e8'],
+['BMW M5 F90 Competition',2019,2018,2024,'Germany',625,750,4.4,8,'T',3.3,305,'AWD','A','Sedan','#2b3a55'],
+['BMW M3 G80 Competition',2021,2021,2024,'Germany',510,650,3.0,6,'T',3.9,290,'RWD','A','Sedan','#e8b400'],
+['BMW 1M Coupe',2011,2011,2012,'Germany',340,450,3.0,6,'T',4.9,250,'RWD','M','Coupe','#e36c0a'],
+['BMW M8 Competition',2020,2019,2024,'Germany',625,750,4.4,8,'T',3.2,305,'AWD','A','Coupe','#3a3d42'],
+['BMW iX M60',2023,2022,2024,'Germany',619,1100,0,0,'E',3.8,250,'AWD','A','SUV','#2b3a55'],
+['BMW X3 M Competition',2020,2019,2024,'Germany',510,600,3.0,6,'T',4.1,285,'AWD','A','SUV','#3a6fb0'],
+['Mercedes-AMG C63 S W205',2016,2015,2021,'Germany',510,700,4.0,8,'T',4.0,290,'RWD','A','Sedan','#d9dbde'],
+['Mercedes-AMG GT Black Series',2021,2020,2021,'Germany',730,800,4.0,8,'T',3.2,325,'RWD','D','Coupe','#f07a14'],
+['Mercedes-Benz 190E 2.5-16 Evo II',1990,1990,1990,'Germany',235,245,2.5,4,'N',7.1,250,'RWD','M','Sedan','#1f2228'],
+['Mercedes-Benz G 500 W463',2003,1998,2015,'Germany',296,456,5.0,8,'N',9.7,190,'AWD','A','SUV','#1a1a1c'],
+['Mercedes-AMG EQS 53',2022,2022,2024,'Germany',658,950,0,0,'E',3.8,220,'AWD','A','Sedan','#3a3d42'],
+['Porsche 911 GT2 RS 991',2018,2017,2019,'Germany',700,750,3.8,6,'T',2.8,340,'RWD','D','Coupe','#e9e9e9'],
+['Porsche 911 Carrera RS 2.7',1973,1972,1973,'Germany',210,255,2.7,6,'N',5.8,245,'RWD','M','Coupe','#f2f2f2'],
+['Porsche 959',1987,1986,1993,'Germany',450,500,2.85,6,'T',3.7,317,'AWD','M','Coupe','#e8e8e8'],
+['Porsche 918 Spyder',2014,2013,2015,'Germany',887,1280,4.6,8,'N',2.6,345,'AWD','D','Convertible','#e8e8e8'],
+['Porsche Panamera Turbo S E-Hybrid',2021,2020,2024,'Germany',700,870,4.0,8,'T',3.2,315,'AWD','D','Sedan','#2b3a55'],
+['Audi RS2 Avant',1994,1994,1995,'Germany',315,410,2.2,5,'T',4.8,262,'AWD','M','Wagon','#3a6fb0'],
+['Audi R8 V10 Performance',2020,2019,2023,'Germany',620,580,5.2,10,'N',3.1,331,'AWD','D','Coupe','#3a3d42',1],
+['Audi RS Q8',2020,2019,2024,'Germany',600,800,4.0,8,'T',3.8,305,'AWD','A','SUV','#6b7078'],
+['Audi S4 B5',1998,1997,2002,'Germany',265,400,2.7,6,'T',5.7,250,'AWD','M','Sedan','#1d2b44'],
+['Volkswagen Golf GTI Mk1',1977,1976,1983,'Germany',110,140,1.6,4,'N',9.0,182,'FWD','M','Hatchback','#c8102e'],
+['Volkswagen ID.4 GTX',2022,2021,2024,'Germany',299,460,0,0,'E',6.2,180,'AWD','A','SUV','#3a6fb0'],
+['Volkswagen Scirocco R',2010,2009,2017,'Germany',265,350,2.0,4,'T',5.8,250,'FWD','D','Hatchback','#1d1f24'],
+['Opel Calibra Turbo 4x4',1993,1992,1997,'Germany',204,280,2.0,4,'T',6.8,245,'AWD','M','Coupe','#1d2b44'],
+['Ferrari 250 GTO',1962,1962,1964,'Italy',300,294,3.0,12,'N',6.1,280,'RWD','M','Coupe','#c8102e'],
+['Ferrari F50',1995,1995,1997,'Italy',520,471,4.7,12,'N',3.7,325,'RWD','M','Convertible','#c8102e'],
+['Ferrari LaFerrari',2014,2013,2016,'Italy',963,900,6.3,12,'N',2.9,350,'RWD','D','Coupe','#c8102e',1],
+['Ferrari Purosangue',2023,2023,2024,'Italy',725,716,6.5,12,'N',3.3,310,'AWD','D','SUV','#7a1f2b'],
+['Ferrari 360 Modena',2000,1999,2004,'Italy',400,373,3.6,8,'N',4.5,295,'RWD','M','Coupe','#e6c200',1],
+['Lamborghini Miura P400 S',1969,1968,1971,'Italy',370,388,3.9,12,'N',6.0,280,'RWD','M','Coupe','#e36c0a',1],
+['Lamborghini Revuelto',2024,2023,2025,'Italy',1015,725,6.5,12,'N',2.5,350,'AWD','D','Coupe','#8fcf35',1],
+['Lamborghini Gallardo LP560-4',2009,2008,2013,'Italy',560,540,5.2,10,'N',3.7,325,'AWD','A','Coupe','#f29f05',1],
+['Alfa Romeo 4C',2014,2013,2020,'Italy',240,350,1.75,4,'T',4.5,258,'RWD','D','Coupe','#c8102e',1],
+['Alfa Romeo 156 GTA',2002,2002,2005,'Italy',250,300,3.2,6,'N',6.3,250,'FWD','M','Sedan','#b0141c'],
+['Lancia Stratos HF Stradale',1974,1973,1975,'Italy',190,226,2.4,6,'N',6.8,230,'RWD','M','Coupe','#2f6fd1',1],
+['Maserati GranTurismo MC Stradale',2012,2011,2019,'Italy',460,520,4.7,8,'N',4.5,303,'RWD','A','Coupe','#1f3f8a'],
+['Pagani Huayra',2012,2011,2018,'Italy',730,1000,6.0,12,'T',3.0,383,'RWD','A','Coupe','#8b9fbf',1],
+['Bugatti EB110 GT',1992,1991,1995,'Italy',560,611,3.5,12,'T',3.5,342,'AWD','M','Coupe','#2f6fd1',1],
+['McLaren 765LT',2021,2020,2022,'United Kingdom',765,800,4.0,8,'T',2.8,330,'RWD','D','Coupe','#ff7a00',1],
+['McLaren Artura',2023,2022,2024,'United Kingdom',680,720,3.0,6,'T',3.0,330,'RWD','D','Coupe','#2f6fd1',1],
+['Aston Martin Valkyrie',2022,2021,2024,'United Kingdom',1160,900,6.5,12,'N',2.6,350,'RWD','A','Coupe','#2e5e4e',1],
+['Aston Martin DBX707',2022,2022,2024,'United Kingdom',707,900,4.0,8,'T',3.3,310,'AWD','A','SUV','#3a3d42'],
+['Jaguar XJ220',1992,1992,1994,'United Kingdom',549,642,3.5,6,'T',3.6,341,'RWD','M','Coupe','#9aa3ad',1],
+['Land Rover Defender 90 Td5',1999,1998,2006,'United Kingdom',122,300,2.5,5,'T',15.9,145,'AWD','M','SUV','#2f5d50'],
+['Range Rover Classic 3.9',1990,1989,1994,'United Kingdom',185,320,3.9,8,'N',11.5,180,'AWD','A','SUV','#4a6a5a'],
+['Mini Cooper S Mk1',1965,1963,1971,'United Kingdom',76,107,1.3,4,'N',10.9,160,'FWD','M','Hatchback','#c8102e'],
+['Lotus Exige S',2013,2012,2015,'United Kingdom',350,400,3.5,6,'S',4.0,274,'RWD','M','Coupe','#e8c100',1],
+['Lotus Emira V6',2023,2022,2024,'United Kingdom',405,420,3.5,6,'S',4.3,290,'RWD','M','Coupe','#e8c100',1],
+['Bentley Bentayga Speed',2020,2019,2024,'United Kingdom',635,900,6.0,12,'T',3.9,306,'AWD','A','SUV','#2e3a4a'],
+['Rolls-Royce Cullinan',2019,2018,2024,'United Kingdom',571,850,6.75,12,'T',5.2,250,'AWD','A','SUV','#1a1a1c'],
+['Caterham Seven 620R',2014,2013,2020,'United Kingdom',314,297,2.0,4,'S',2.8,250,'RWD','M','Convertible','#2f8f4a'],
+['Toyota 2000GT',1967,1967,1970,'Japan',150,175,2.0,6,'N',10.0,220,'RWD','M','Coupe','#f2f2f2'],
+['Toyota MR2 SW20 Turbo',1991,1989,1999,'Japan',225,304,2.0,4,'T',6.1,240,'RWD','M','Coupe','#c8102e',1],
+['Toyota Land Cruiser 70 V8',2010,2007,2024,'Japan',202,430,4.5,8,'T',12.5,160,'AWD','M','SUV','#e6e2d8'],
+['Toyota Camry XV70 2.5',2019,2017,2024,'Japan',206,252,2.5,4,'N',7.9,210,'FWD','A','Sedan','#9aa3ad'],
+['Lexus LC 500',2018,2017,2024,'Japan',477,540,5.0,8,'N',4.4,270,'RWD','A','Coupe','#e8e8e8'],
+['Lexus IS F',2008,2007,2014,'Japan',423,505,5.0,8,'N',4.8,270,'RWD','A','Sedan','#2f6fd1'],
+['Nissan Skyline GT-R R32',1990,1989,1994,'Japan',280,353,2.6,6,'T',5.3,250,'AWD','M','Coupe','#5a5f68'],
+['Nissan GT-R Nismo R35',2020,2014,2024,'Japan',600,652,3.8,6,'T',2.8,315,'AWD','D','Coupe','#e8e8e8'],
+['Nissan Z RZ34',2023,2022,2024,'Japan',400,475,3.0,6,'T',4.5,250,'RWD','M','Coupe','#e5a00d'],
+['Datsun 240Z',1971,1969,1973,'Japan',151,198,2.4,6,'N',8.0,201,'RWD','M','Coupe','#e36c0a'],
+['Honda Civic Type R EK9',1998,1997,2000,'Japan',185,160,1.6,4,'N',7.0,225,'FWD','M','Hatchback','#e8e8e8'],
+['Honda Integra Type R DC2',1997,1995,2001,'Japan',200,188,1.8,4,'N',6.7,233,'FWD','M','Coupe','#e8e8e8'],
+['Honda e',2021,2020,2024,'Japan',154,315,0,0,'E',8.3,145,'RWD','A','Hatchback','#e8e8e8'],
+['Mazda 3 MPS',2007,2006,2009,'Japan',260,380,2.3,4,'T',6.1,250,'FWD','M','Hatchback','#c8102e'],
+['Mitsubishi Lancer Evolution X',2008,2007,2016,'Japan',295,407,2.0,4,'T',5.3,242,'AWD','M','Sedan','#e8e8e8'],
+['Mitsubishi 3000GT VR-4',1992,1990,2000,'Japan',286,407,3.0,6,'T',5.8,250,'AWD','M','Coupe','#c8102e'],
+['Subaru Impreza 22B STi',1998,1998,1998,'Japan',280,363,2.2,4,'T',5.0,248,'AWD','M','Coupe','#1e3f9a'],
+['Subaru WRX STI VA',2015,2014,2021,'Japan',305,393,2.5,4,'T',5.2,255,'AWD','M','Sedan','#1e3f9a'],
+['Suzuki Jimny JB74',2019,2018,2024,'Japan',102,130,1.5,4,'N',12.9,145,'AWD','M','SUV','#2f5d50'],
+['Suzuki Swift Sport ZC33S',2018,2017,2024,'Japan',140,230,1.4,4,'T',8.1,210,'FWD','M','Hatchback','#f2c200'],
+['Hyundai Elantra N',2022,2021,2024,'South Korea',280,392,2.0,4,'T',5.3,250,'FWD','D','Sedan','#4f8fbf'],
+['Kia Sportage 1.6 T-GDi',2022,2021,2024,'South Korea',180,265,1.6,4,'T',9.0,201,'AWD','A','SUV','#2f5d50'],
+['Ford GT40 Mk I',1966,1965,1966,'USA',340,447,4.7,8,'N',5.3,265,'RWD','M','Coupe','#1d4ea3',1],
+['Ford Ranger Raptor',2023,2022,2024,'USA',292,491,3.0,6,'T',5.8,180,'AWD','A','Pickup','#3b4148'],
+['Ford Escort RS Cosworth',1993,1992,1996,'USA',227,304,2.0,4,'T',6.2,232,'AWD','M','Hatchback','#e8e8e8'],
+['Chevrolet Corvette C3 Stingray',1969,1968,1982,'USA',300,515,5.7,8,'N',7.0,210,'RWD','M','Coupe','#b3121a'],
+['Chevrolet Camaro SS 1969',1969,1967,1969,'USA',300,515,5.7,8,'N',7.0,200,'RWD','M','Coupe','#e36c0a'],
+['Chevrolet Corvette Z06 C8',2023,2023,2024,'USA',679,623,5.5,8,'N',2.6,312,'RWD','D','Coupe','#e8e8e8',1],
+['Dodge Charger R/T 440',1969,1968,1970,'USA',375,651,7.2,8,'N',6.6,200,'RWD','A','Coupe','#1d1f24'],
+['Dodge Viper RT/10',1993,1992,1995,'USA',400,630,8.0,10,'N',4.6,266,'RWD','M','Convertible','#c8102e'],
+['Shelby Cobra 427',1966,1965,1967,'USA',425,651,7.0,8,'N',4.3,265,'RWD','M','Convertible','#1d4ea3'],
+['Jeep Grand Cherokee Trackhawk',2018,2018,2021,'USA',717,875,6.2,8,'S',3.7,290,'AWD','A','SUV','#1d1f24'],
+['Tesla Roadster Sport',2010,2008,2012,'USA',288,370,0,0,'E',3.9,201,'RWD','A','Convertible','#c8102e'],
+['Lucid Air Sapphire',2024,2023,2025,'USA',1234,1940,0,0,'E',1.9,330,'AWD','A','Sedan','#1f3f8a'],
+['Renault 5 Turbo 2',1984,1983,1986,'France',160,221,1.4,4,'T',8.0,200,'RWD','M','Hatchback','#2f6fd1'],
+['Alpine A110 1600S',1971,1969,1977,'France',138,144,1.6,4,'N',7.5,210,'RWD','M','Coupe','#2c5aa0'],
+['Peugeot 205 T16',1985,1984,1985,'France',200,255,1.8,4,'T',6.0,210,'AWD','M','Hatchback','#e8e8e8'],
+['Peugeot 508 PSE',2021,2021,2023,'France',360,520,1.6,4,'T',5.2,250,'AWD','A','Sedan','#5a5f68'],
+['Citroën DS 21',1968,1965,1975,'France',109,172,2.2,4,'N',14.0,175,'FWD','M','Sedan','#2e5e4e'],
+['Saab 900 Turbo',1985,1979,1993,'Sweden',145,235,2.0,4,'T',9.5,200,'FWD','M','Hatchback','#c8102e'],
+['Volvo 850 T-5R',1995,1995,1996,'Sweden',240,300,2.3,5,'T',6.9,250,'FWD','M','Wagon','#e3a21a'],
+['Koenigsegg Regera',2017,2016,2022,'Sweden',1500,2000,5.0,8,'T',2.8,410,'RWD','A','Coupe','#2f6fd1',1],
+['Volvo EX30 Twin Motor Performance',2024,2023,2025,'Sweden',428,543,0,0,'E',3.6,180,'AWD','A','SUV','#4f8fbf'],
+['Škoda Kodiaq RS',2019,2018,2023,'Czechia',240,500,2.0,4,'T',7.0,220,'AWD','D','SUV','#c8102e'],
+['Dacia Logan 1.4',2008,2004,2012,'Romania',75,112,1.4,4,'N',13.0,162,'FWD','M','Sedan','#9aa3ad'],
+['Dacia Spring',2022,2021,2024,'Romania',45,125,0,0,'E',19.1,125,'FWD','A','Hatchback','#e3a21a'],
+['Dacia 1300',1975,1969,1979,'Romania',54,90,1.3,4,'N',19.0,140,'FWD','M','Sedan','#e8e8e8'],
+['Cupra Leon VZ 300',2021,2020,2024,'Spain',300,400,2.0,4,'T',5.7,250,'FWD','D','Hatchback','#5a5f68'],
+['SEAT Ibiza Cupra',2010,2008,2015,'Spain',180,250,1.4,4,'T',6.9,228,'FWD','D','Hatchback','#c8102e'],
+['BYD Seal AWD',2024,2023,2025,'China',530,670,0,0,'E',3.8,180,'AWD','A','Sedan','#2f80c9'],
+['Xiaomi SU7 Max',2024,2024,2025,'China',673,838,0,0,'E',2.8,265,'AWD','A','Sedan','#2f6fd1'],
+['Lada Niva 1.7',2010,1977,2024,'Russia',83,129,1.7,4,'N',17.0,142,'AWD','M','SUV','#e8e8e8']
+];
+const CARS=D.map(r=>({n:r[0],y:r[1],y0:r[2],y1:r[3],country:r[4],hp:r[5],nm:r[6],disp:r[7],cyl:r[8],asp:ASP[r[9]],acc:r[10],top:r[11],dr:r[12],tr:TR[r[13]],body:r[14],col:r[15],mid:!!r[16]}));
+const REG={Germany:'eu',Italy:'eu','United Kingdom':'eu',France:'eu',Sweden:'eu',Czechia:'eu',Romania:'eu',Spain:'eu',Russia:'eu',China:'as',Japan:'as','South Korea':'as',USA:'na'};
+const MAX=10,$=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ld=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let set=ld('carle-set',{imp:false});
+const SPECS=[
+ {k:'y',l:'Year',t:'n',f:v=>v,cl:(g,t)=>Math.abs(g-t)<=3},
+ {k:'country',l:'Manufacturer country',t:'c',cl:(g,t)=>REG[g]===REG[t]},
+ {k:'hp',l:'Horsepower',t:'n',f:v=>v+' hp',cl:(g,t)=>Math.abs(g-t)<=Math.max(15,t*.1)},
+ {k:'nm',l:'Torque',t:'n',f:v=>set.imp?Math.round(v*.7376)+' lb-ft':v+' Nm',cl:(g,t)=>Math.abs(g-t)<=Math.max(20,t*.1)},
+ {k:'disp',l:'Displacement',t:'n',f:v=>v?v.toFixed(1)+' L':'Electric',cl:(g,t)=>Math.abs(g-t)<=.4},
+ {k:'cyl',l:'Cylinders',t:'n',f:v=>v||'None',cl:(g,t)=>Math.abs(g-t)<=2},
+ {k:'asp',l:'Aspiration',t:'c'},
+ {k:'acc',l:'0–100 km/h',t:'n',f:v=>v.toFixed(1)+' s',cl:(g,t)=>Math.abs(g-t)<=.5,inv:1},
+ {k:'top',l:'Top speed',t:'n',f:v=>set.imp?Math.round(v*.6214)+' mph':v+' km/h',cl:(g,t)=>Math.abs(g-t)<=15},
+ {k:'dr',l:'Drivetrain',t:'c'},
+ {k:'tr',l:'Transmission',t:'c'},
+ {k:'body',l:'Body',t:'c'}
+];
+const RNG={};SPECS.filter(s=>s.t==='n').forEach(s=>{const v=CARS.map(c=>c[s.k]);RNG[s.k]=[Math.min(...v),Math.max(...v)]});
+const cmp=(s,g,t)=>{const a=g[s.k],b=t[s.k];
+ if(s.t==='c')return{s:a===b?'hit':(s.cl&&s.cl(a,b)?'close':'miss'),d:0};
+ const eq=Math.abs(a-b)<1e-6;return{s:eq?'hit':s.cl(a,b)?'close':'miss',d:eq?0:(b>a?1:-1)}};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dayNo=()=>{const d=new Date();return Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(2026,0,1))/864e5)+1};
+const dailyIdx=()=>{let h=2166136261;for(const ch of 'carle'+today()){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return (h>>>0)%CARS.length};
+let daily=ld('carle-daily',null);
+if(!daily||daily.date!==today()||daily.t!==dailyIdx())daily={date:today(),t:dailyIdx(),g:[],done:false,won:false};
+let stats=ld('carle-stats',{played:0,wins:0,cur:0,max:0,dist:Array(MAX).fill(0)});
+const newUnl=()=>({t:Math.floor(Math.random()*CARS.length),g:[],done:false,won:false});
+let unl=newUnl(),mode='daily';
+const G=()=>mode==='daily'?daily:unl;
+const P={
+ sedan:{b:'M70,200 C66,178 72,160 96,154 L210,146 C240,118 268,104 300,102 L410,102 C440,104 468,122 494,146 L556,154 C576,158 584,172 582,200 Z',w:'M222,146 C246,122 270,112 300,111 L404,111 C430,112 452,126 474,146 Z',pl:[345],wh:[165,478],r:34,wy:200,wb:146,hl:[566,162],tl:[78,166]},
+ coupe:{b:'M70,198 C66,180 74,164 100,158 L220,150 C258,120 290,106 330,104 L392,104 C430,108 470,132 500,150 L560,158 C578,162 586,176 584,198 Z',w:'M236,150 C266,124 294,113 330,112 L390,112 C420,116 448,132 470,150 Z',pl:[],wh:[165,480],r:34,wy:200,wb:150,hl:[568,166],tl:[78,170]},
+ sup:{b:'M64,200 C62,186 70,176 92,172 L200,166 C250,128 300,112 350,112 L380,112 C420,118 470,148 520,164 L570,172 C584,176 590,186 588,200 Z',w:'M230,164 C270,134 310,120 350,120 L376,120 C404,126 440,146 470,164 Z',pl:[],wh:[160,488],r:33,wy:200,wb:164,hl:[574,178],tl:[72,182],vent:1},
+ hatch:{b:'M108,200 C104,170 108,146 120,126 C132,108 160,98 206,98 L350,98 C392,100 430,124 462,146 L540,154 C560,158 568,174 566,200 Z',w:'M132,146 L136,128 C144,112 166,106 206,106 L346,106 C380,108 410,126 436,146 Z',pl:[300],wh:[190,470],r:34,wy:200,wb:146,hl:[552,164],tl:[112,150]},
+ wagon:{b:'M66,200 C62,176 68,150 80,124 C88,108 110,100 150,100 L410,100 C440,102 468,122 494,146 L556,154 C576,158 584,172 582,200 Z',w:'M96,144 L102,118 C108,110 124,108 150,108 L404,108 C430,110 452,126 474,146 Z',pl:[190,345],wh:[165,478],r:34,wy:200,wb:144,hl:[566,162],tl:[72,140]},
+ suv:{b:'M66,196 C62,160 64,130 76,110 C84,90 104,80 150,80 L400,80 C430,82 460,104 486,128 L550,138 C574,142 584,160 582,196 Z',w:'M96,128 L104,100 C110,92 124,88 150,88 L396,88 C420,90 444,108 464,128 Z',pl:[200,330],wh:[165,478],r:40,wy:194,wb:128,hl:[566,150],tl:[72,122]},
+ conv:{b:'M70,198 C66,172 76,150 100,146 L420,146 L470,140 L560,150 C578,154 586,170 584,198 Z',w:null,pl:[],wh:[165,480],r:34,wy:200,wb:146,hl:[568,160],tl:[78,160],conv:1},
+ pick:{b:'M60,196 L60,140 L260,140 L270,84 L410,84 C430,86 450,104 470,128 L556,138 C576,142 584,160 582,196 Z',w:'M282,128 L290,92 L404,92 C424,94 440,110 456,128 Z',pl:[],wh:[150,478],r:38,wy:196,wb:128,hl:[566,150],tl:[64,154],bed:1}
+};
+const shade=(hex,a)=>{const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const f=v=>Math.max(0,Math.min(255,Math.round(a<0?v*(1+a):v+(255-v)*a)));return '#'+[f(r),f(g),f(b)].map(v=>v.toString(16).padStart(2,'0')).join('')};
+P.p911={b:'M70,200 C64,182 66,170 80,164 C100,150 130,116 200,102 C230,96 270,96 300,100 C340,106 380,128 420,146 L548,154 C572,158 584,172 582,200 Z',w:'M150,146 C168,124 200,108 232,106 L292,108 C326,114 356,130 384,146 Z',pl:[262],wh:[160,480],r:34,wy:200,wb:146,hl:[552,157],tl:[80,172]};
+P.wedge={b:'M60,200 L62,182 L108,172 L232,162 L328,112 L392,112 L548,166 L590,176 L592,200 Z',w:'M250,162 L334,120 L388,120 L498,162 Z',pl:[],wh:[160,490],r:34,wy:200,wb:162,hl:[568,176],tl:[70,180],vent:1};
+P.box={b:'M130,196 L130,92 Q130,80 142,80 L390,80 L412,120 L528,124 Q540,126 540,138 L540,196 Z',w:'M146,120 L150,92 L382,92 L400,120 Z',pl:[240,320],wh:[206,456],r:40,wy:194,wb:120,hl:[528,140],tl:[136,128],spare:1};
+P.mini={b:'M150,200 C146,172 148,142 156,120 C162,106 176,100 210,100 L350,100 C378,102 400,124 420,144 L494,152 C512,156 520,172 518,200 Z',w:'M168,144 L172,120 C176,110 188,108 210,108 L346,108 C370,110 386,126 402,144 Z',pl:[280],wh:[214,446],r:31,wy:200,wb:144,hl:[504,160],tl:[156,150]};
+const WT={sedan:111,coupe:112,sup:120,hatch:106,wagon:108,suv:88,conv:146,pick:92,p911:106,wedge:120,box:92,mini:108};
+const BR={
+ 'Audi':{g:'single',l:'slim',rim:'five',cal:'#c8102e'},
+ 'BMW':{g:'kidney',l:'angel',rim:'y',cal:'#2a6fdb'},
+ 'Mercedes':{g:'mesh',l:'slim',rim:'multi',cal:'#c8102e'},
+ 'Porsche':{g:'none',l:'round',rim:'five',cal:'#e0262b'},
+ 'Volkswagen':{g:'bar',l:'slim',rim:'multi',cal:'#c8102e'},
+ 'Ferrari':{g:'mesh',l:'angular',tl:'round',rim:'five',cal:'#f2c200',ex:'intake'},
+ 'Lamborghini':{g:'mesh',l:'y',rim:'y',rc:'#3a3d44',cal:'#f2c200',ex:'hex'},
+ 'Pagani':{g:'mesh',l:'round',tl:'round',rim:'multi'},
+ 'Alfa Romeo':{g:'shield',l:'slim',rim:'five',cal:'#c8102e'},
+ 'Abarth':{g:'mesh',l:'round',rim:'five',cal:'#c8102e',ex:'stripe'},
+ 'Lancia':{g:'mesh',l:'square',rim:'five',ex:'stripe'},
+ 'Fiat':{g:'bar',l:'round',rim:'multi'},
+ 'Maserati':{g:'mesh',l:'slim',rim:'multi',cal:'#1f3f8a',ex:'ports'},
+ 'McLaren':{g:'none',l:'angular',rim:'multi',rc:'#3a3d44',cal:'#ff7a00',ex:'intake'},
+ 'Aston Martin':{g:'mesh',l:'slim',rim:'multi',ex:'gill'},
+ 'Jaguar':{g:'mesh',l:'slim',rim:'five'},
+ 'Land Rover':{g:'bar',l:'square',rim:'five'},
+ 'Range Rover':{g:'mesh',l:'slim',rim:'multi'},
+ 'Mini':{g:'mesh',l:'round',rim:'five',ex:'roof'},
+ 'Lotus':{g:'none',l:'round',rim:'five'},
+ 'Rolls-Royce':{g:'tall',l:'slim',rim:'disc',ex:'coach'},
+ 'Bentley':{g:'mesh',l:'round',rim:'multi'},
+ 'Toyota':{g:'mesh',l:'angular',rim:'five'},
+ 'Lexus':{g:'single',l:'angular',rim:'multi'},
+ 'Nissan':{g:'mesh',l:'angular',tl:'round',rim:'multi'},
+ 'Honda':{g:'mesh',l:'angular',rim:'five',cal:'#c8102e'},
+ 'Mazda':{g:'mesh',l:'slim',rim:'five'},
+ 'Mitsubishi':{g:'mesh',l:'angular',rim:'five',cal:'#c8102e',ex:'wing'},
+ 'Subaru':{g:'mesh',l:'angular',rim:'five',rc:'#c8a24a',ex:'wing'},
+ 'Hyundai':{g:'mesh',l:'slim',rim:'five'},
+ 'Kia':{g:'mesh',l:'slim',rim:'multi'},
+ 'Genesis':{g:'single',l:'slim',rim:'multi'},
+ 'Ford':{g:'mesh',l:'angular',rim:'five',ex:'stripe'},
+ 'Chevrolet':{g:'bar',l:'angular',rim:'five',ex:'stripe'},
+ 'Dodge':{g:'mesh',l:'slim',rim:'five',rc:'#3a3d44',ex:'stripe'},
+ 'Ram':{g:'tall',l:'angular',rim:'five'},
+ 'Jeep':{g:'slots',l:'round',rim:'five'},
+ 'Cadillac':{g:'tall',l:'square',rim:'multi'},
+ 'Tesla':{g:'none',l:'slim',rim:'turbine'},
+ 'Rivian':{g:'none',l:'round',rim:'turbine'},
+ 'Bugatti':{g:'horseshoe',l:'slim',rim:'multi',ex:'cline'},
+ 'Peugeot':{g:'mesh',l:'angular',rim:'five'},
+ 'Renault':{g:'mesh',l:'angular',rim:'five'},
+ 'Alpine':{g:'none',l:'round',rim:'five'},
+ 'Citroën':{g:'bar',l:'slim',rim:'five'},
+ 'Koenigsegg':{g:'none',l:'slim',rim:'multi',ex:'intake'},
+ 'Volvo':{g:'bar',l:'slim',rim:'five'},
+ 'Polestar':{g:'none',l:'slim',rim:'turbine'},
+ 'Škoda':{g:'bar',l:'angular',rim:'five'},
+ 'Dacia':{g:'bar',l:'square',rim:'five'},
+ 'Opel':{g:'bar',l:'slim',rim:'five'},
+ 'Caterham':{g:'mesh',l:'round',rim:'five'},
+ 'Datsun':{g:'mesh',l:'round',rim:'five'},
+ 'Suzuki':{g:'mesh',l:'round',rim:'five'},
+ 'Saab':{g:'bar',l:'square',rim:'turbine'},
+ 'Lucid':{g:'none',l:'slim',rim:'turbine'},
+ 'Cupra':{g:'mesh',l:'angular',rim:'y',cal:'#c87a3a'},
+ 'SEAT':{g:'mesh',l:'angular',rim:'five'},
+ 'BYD':{g:'none',l:'slim',rim:'turbine'},
+ 'Xiaomi':{g:'none',l:'slim',rim:'turbine',cal:'#f2c200'},
+ 'Lada':{g:'bar',l:'round',rim:'five'},
+ 'Shelby':{g:'mesh',l:'round',rim:'five',ex:'stripe'}
+};
+const POP=/MX-5 Miata NA|RX-7|AE86|NSX NA1|F40|Testarossa|Countach|Corvette C2|Corvette C3|Diablo|2000GT|MR2|XJ220|3000GT|Calibra/;
+const brandOf=c=>{const k=Object.keys(BR).filter(k=>c.n.startsWith(k)).sort((a,b)=>b.length-a.length)[0];return k?BR[k]:{g:'mesh',l:'slim',rim:'five'}};
+const profile=c=>{
+ if(/Wrangler|Defender|G63|G 500|Bronco|Jimny|Land Cruiser 70|Niva/.test(c.n))return 'box';
+ if(/911|Carrera GT/.test(c.n)&&c.body==='Coupe')return 'p911';
+ if(/^(Mini|Abarth|Fiat)/.test(c.n))return 'mini';
+ if(/^Lamborghini/.test(c.n)&&c.mid)return 'wedge';
+ return ({Sedan:'sedan',Hatchback:'hatch',Wagon:'wagon',SUV:'suv',Convertible:'conv',Pickup:'pick'})[c.body]||(c.mid?'sup':'coupe')};
+const CH='#d9dce1';
+function lamp(p,br,c){
+ const [x,y]=p.hl,L='#fff4cf',type=POP.test(c.n)?'pop':(c.y<1975?'round':br.l);
+ const glow=`<ellipse cx="${x+6}" cy="${y}" rx="34" ry="11" fill="${L}" opacity=".12"/>`;
+ switch(type){
+  case 'pop':return `<rect x="${x-20}" y="${y-6}" width="26" height="4" rx="2" fill="#000" opacity=".45"/><rect x="${x+2}" y="${y+6}" width="10" height="4" rx="2" fill="#f0a020"/>`;
+  case 'round':return glow+`<circle cx="${x}" cy="${y}" r="8" fill="${L}" stroke="${CH}" stroke-width="2"/><circle cx="${x+1}" cy="${y-1}" r="3" fill="#fff"/>`;
+  case 'angel':return glow+`<circle cx="${x-6}" cy="${y}" r="5" fill="none" stroke="${L}" stroke-width="2.4"/><circle cx="${x+6}" cy="${y}" r="5" fill="none" stroke="${L}" stroke-width="2.4"/>`;
+  case 'y':return glow+`<path d="M${x-16},${y}H${x+2}M${x+2},${y}L${x+12},${y-7}M${x+2},${y}L${x+12},${y+7}" stroke="${L}" stroke-width="3" stroke-linecap="round" fill="none"/>`;
+  case 'angular':return glow+`<path d="M${x-16},${y-1}L${x+10},${y-6}L${x+8},${y+5}L${x-12},${y+4}Z" fill="${L}"/>`;
+  case 'square':return glow+`<rect x="${x-10}" y="${y-6}" width="20" height="12" rx="2" fill="${L}" stroke="${CH}" stroke-width="1.5"/>`;
+  default:return glow+`<path d="M${x-18},${y}L${x+10},${y-4}L${x+12},${y+1}L${x-16},${y+3}Z" fill="${L}"/>`;
+ }
+}
+function grille(p,br,c){
+ const gx=p.hl[0]+8,gy=p.hl[1]+7;
+ switch(c.y<1975?'chrome':br.g){
+  case 'kidney':return `<rect x="${gx-4}" y="${gy}" width="9" height="17" rx="4" fill="#111" stroke="${CH}" stroke-width="1.6"/>`;
+  case 'single':return `<path d="M${gx-6},${gy-2}H${gx+4}L${gx+5},${gy+22}H${gx-5}Z" fill="#111" stroke="${CH}" stroke-width="1.4"/>`;
+  case 'tall':return `<rect x="${gx-5}" y="${gy-12}" width="10" height="32" rx="1.5" fill="${CH}"/><path d="M${gx-2},${gy-10}V${gy+18}M${gx+2},${gy-10}V${gy+18}" stroke="#8a8f98" stroke-width="1"/>`;
+  case 'slots':return `<rect x="${gx-5}" y="${gy-2}" width="10" height="22" rx="2" fill="#111"/>`+[0,1,2,3].map(i=>`<path d="M${gx-4},${gy+2+i*5}H${gx+4}" stroke="#555" stroke-width="1.6"/>`).join('');
+  case 'horseshoe':return `<path d="M${gx-5},${gy-4}V${gy+12}Q${gx-5},${gy+22} ${gx},${gy+22}Q${gx+5},${gy+22} ${gx+5},${gy+12}V${gy-4}Z" fill="#111" stroke="${CH}" stroke-width="2"/>`;
+  case 'shield':return `<path d="M${gx-5},${gy-2}H${gx+5}L${gx},${gy+22}Z" fill="#111" stroke="${CH}" stroke-width="1.6"/>`;
+  case 'chrome':return `<rect x="${gx-6}" y="${gy+2}" width="10" height="14" rx="2" fill="#111" stroke="${CH}" stroke-width="1.6"/>`;
+  case 'bar':return `<rect x="${gx-5}" y="${gy+4}" width="9" height="5" rx="2" fill="#111" stroke="${CH}" stroke-width="1"/>`;
+  case 'none':return '';
+  default:return `<rect x="${gx-5}" y="${gy+3}" width="9" height="13" rx="2" fill="#111"/>`;
+ }
+}
+function wheel(x,y,r,br,c){
+ const rim=c.y<1975?'wire':br.rim,rc=br.rc||'#aeb3bb',sp='#5a5f68',ri=r*.64;
+ let s=`<path d="M${x-r-7},${y+1} A${r+7},${r+7} 0 0 1 ${x+r+7},${y+1} Z" fill="#0a0a0c"/><circle cx="${x}" cy="${y}" r="${r}" fill="#141416"/>`;
+ if(c.y<1975)s+=`<circle cx="${x}" cy="${y}" r="${r*.8}" fill="none" stroke="#e8e8e8" stroke-width="${r*.12}"/>`;
+ s+=`<circle cx="${x}" cy="${y}" r="${ri}" fill="${rim==='turbine'||rim==='disc'?rc:'#2a2c31'}" stroke="${rc}" stroke-width="2.5"/>`;
+ if(br.cal)s+=`<path d="M${(x-Math.cos(.9)*ri*.78).toFixed(1)},${(y-Math.sin(.9)*ri*.78).toFixed(1)} A${ri*.78},${ri*.78} 0 0 1 ${(x+Math.cos(1.2)*ri*.78).toFixed(1)},${(y-Math.sin(1.2)*ri*.78).toFixed(1)}" stroke="${br.cal}" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+ const ray=(a,r0,r1,w,col)=>`<path d="M${(x+Math.cos(a)*r0).toFixed(1)},${(y+Math.sin(a)*r0).toFixed(1)} L${(x+Math.cos(a)*r1).toFixed(1)},${(y+Math.sin(a)*r1).toFixed(1)}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;
+ if(rim==='five')for(let i=0;i<5;i++)s+=ray(i*1.2566-.3,0,ri*.95,6,rc);
+ else if(rim==='multi')for(let i=0;i<10;i++)s+=ray(i*.6283,0,ri*.95,2.6,rc);
+ else if(rim==='y')for(let i=0;i<5;i++){const a=i*1.2566-.3;s+=ray(a,0,ri*.45,5,rc)+ray(a-.28,ri*.4,ri*.95,3,rc)+ray(a+.28,ri*.4,ri*.95,3,rc)}
+ else if(rim==='wire')for(let i=0;i<20;i++)s+=ray(i*.314,ri*.15,ri*.95,1,'#d9dce1');
+ else if(rim==='turbine')for(let i=0;i<5;i++){const a=i*1.2566;s+=`<path d="M${(x+Math.cos(a)*ri*.3).toFixed(1)},${(y+Math.sin(a)*ri*.3).toFixed(1)} Q${(x+Math.cos(a+.5)*ri*.7).toFixed(1)},${(y+Math.sin(a+.5)*ri*.7).toFixed(1)} ${(x+Math.cos(a+.2)*ri*.95).toFixed(1)},${(y+Math.sin(a+.2)*ri*.95).toFixed(1)}" stroke="${sp}" stroke-width="3" fill="none"/>`}
+ else s+=`<circle cx="${x}" cy="${y}" r="${ri*.7}" fill="none" stroke="#8a8f98" stroke-width="1.5"/>`;
+ s+=`<circle cx="${x}" cy="${y}" r="${r*.2}" fill="#2b2e33" stroke="${CH}" stroke-width="1.2"/>`;
+ return s;
+}
+function carSVG(c){
+ const br=brandOf(c),pk=profile(c),p=P[pk],col=c.col,bot=p.wy,ex=br.ex,mid=(p.wh[0]+p.wh[1])/2;
+ const stripe=ex==='stripe'&&!['SUV','Pickup'].includes(c.body);
+ let s=`<defs><linearGradient id="cb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(col,.35)}"/><stop offset=".45" stop-color="${col}"/><stop offset="1" stop-color="${shade(col,-.45)}"/></linearGradient><linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5f7389"/><stop offset="1" stop-color="#151b24"/></linearGradient><clipPath id="bc"><path d="${p.b}"/></clipPath>${p.w?`<clipPath id="wc"><path d="${p.w}"/></clipPath>`:''}</defs>`;
+ if(p.spare)s+=`<circle cx="${p.b.startsWith('M130')?118:52}" cy="140" r="26" fill="#141416"/><circle cx="${p.b.startsWith('M130')?118:52}" cy="140" r="15" fill="${shade(col,-.2)}" stroke="${CH}" stroke-width="2"/>`;
+ if(ex==='wing'&&c.body==='Sedan')s+=`<path d="M70,148 L84,120 M118,146 L112,120" stroke="${shade(col,-.3)}" stroke-width="5"/><rect x="66" y="114" width="64" height="8" rx="3" fill="${shade(col,-.15)}"/>`;
+ s+=`<path d="${p.b}" fill="url(#cb)"/>`;
+ s+=`<g clip-path="url(#bc)">`;
+ if(ex==='roof')s+=`<rect x="0" y="0" width="640" height="${WT[pk]+1}" fill="#f2f2f2"/>`;
+ if(ex==='cline')s+=`<path d="M0,0 H${mid+10} C${mid-40},${p.wb+20} ${mid-40},${bot-30} ${mid+10},${bot} H0Z" fill="#0f1116" opacity=".7"/><path d="M${mid+10},${p.wb+4} C${mid-40},${p.wb+20} ${mid-40},${bot-30} ${mid+10},${bot-4}" stroke="${CH}" stroke-width="4" fill="none"/>`;
+ if(stripe)s+=`<rect x="0" y="${(p.wb+bot)/2-8}" width="640" height="7" fill="#f4f4f4" opacity=".9"/><rect x="0" y="${(p.wb+bot)/2+2}" width="640" height="3" fill="#f4f4f4" opacity=".9"/>`;
+ if(ex==='coach')s+=`<path d="M40,${p.wb+12} L620,${p.wb+8}" stroke="#d6a83a" stroke-width="2"/>`;
+ s+=`<rect x="0" y="${bot-20}" width="640" height="30" fill="#000" opacity=".28"/><path d="M40,${p.wb+12} L620,${p.wb+8}" stroke="#fff" stroke-width="2" opacity="${ex==='coach'?0:.35}"/>`;
+ [p.wh[0]+60,...p.pl].forEach(x=>{if(x>p.wh[0]+40&&x<p.wh[1]-40)s+=`<path d="M${x},${p.wb+4} L${x+4},${bot-16}" stroke="#000" stroke-width="1.6" opacity=".3"/>`});
+ if(ex==='intake'||(p.vent&&ex!=='hex'))s+=`<path d="M${p.wh[0]+60},${p.wb+30} C${p.wh[0]+90},${p.wb+14} ${p.wh[0]+140},${p.wb+12} ${p.wh[0]+170},${p.wb+16} L${p.wh[0]+160},${p.wb+34} C${p.wh[0]+130},${p.wb+30} ${p.wh[0]+100},${p.wb+34} ${p.wh[0]+64},${p.wb+44} Z" fill="#000" opacity=".5"/>`;
+ if(ex==='hex')s+=`<path d="M${p.wh[0]+70},${p.wb+14} L${p.wh[0]+150},${p.wb+8} L${p.wh[0]+164},${p.wb+24} L${p.wh[0]+144},${p.wb+38} L${p.wh[0]+76},${p.wb+38} Z" fill="#000" opacity=".55"/>`;
+ if(ex==='gill')s+=`<path d="M${p.wh[1]-66},${p.wb+18} h26 l-6,10 h-20 z" fill="#000" opacity=".45"/><path d="M${p.wh[1]-64},${p.wb+23} h22" stroke="${CH}" stroke-width="1.5"/>`;
+ if(ex==='ports')s+=[0,1,2].map(i=>`<ellipse cx="${p.wh[1]-80+i*16}" cy="${p.wb+20}" rx="5" ry="3" fill="#000" opacity=".55"/>`).join('');
+ if(p.bed)s+=`<path d="M70,148 L250,148" stroke="#000" stroke-width="3" opacity=".35"/>`;
+ s+=`</g>`;
+ if(p.w){s+=`<path d="${p.w}" fill="url(#gl)"/><g clip-path="url(#wc)"><path d="M300,60 L340,60 L270,200 L230,200 Z" fill="#fff" opacity=".18"/>${p.pl.map(x=>`<rect x="${x-5}" y="60" width="10" height="120" fill="${ex==='roof'?'#222':shade(col,-.2)}"/>`).join('')}</g>`}
+ if(p.conv)s+=`<path d="M300,146 C300,128 322,124 328,140 M246,146 C246,128 268,124 274,140" stroke="#151515" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M418,146 L448,110" stroke="#2a2d33" stroke-width="6" stroke-linecap="round"/><path d="M424,144 L450,114" stroke="#8fa6bd" stroke-width="3" opacity=".7"/>`;
+ if(c.y<1975)s+=`<rect x="${p.hl[0]-4}" y="${p.hl[1]+22}" width="24" height="5" rx="2.5" fill="${CH}"/><rect x="${p.tl[0]-16}" y="${p.tl[1]+16}" width="24" height="5" rx="2.5" fill="${CH}"/>`;
+ s+=grille(p,br,c)+lamp(p,br,c);
+ s+=br.tl==='round'?`<circle cx="${p.tl[0]-2}" cy="${p.tl[1]}" r="5" fill="#e3262d" stroke="#7a0f12" stroke-width="1.5"/><circle cx="${p.tl[0]+10}" cy="${p.tl[1]}" r="5" fill="#e3262d" stroke="#7a0f12" stroke-width="1.5"/>`:`<rect x="${p.tl[0]-6}" y="${p.tl[1]-4}" width="${c.y>2015?18:12}" height="8" rx="3" fill="#e3262d"/>`;
+ p.wh.forEach(x=>{s+=wheel(x,p.wy,p.r,br,c)});
+ return s;
+}
+const fmtYears=c=>c.y0===c.y1?String(c.y0):c.y0+'–'+c.y1;
+function tile(s,g,t){
+ const r=cmp(s,g,t),word={hit:'Match',close:'Close',miss:'Different'}[r.s];
+ if(s.t==='c')return `<div class="sp s-${r.s}"><div class="lab"><span>${s.l}</span></div><div class="box"><strong>${esc(g[s.k])}</strong><em>${word}</em></div></div>`;
+ const [lo,hi]=RNG[s.k],pct=Math.max(2,Math.min(98,(g[s.k]-lo)/(hi-lo)*100));
+ const dir=r.d===0?'✓ Exact':r.d>0?'↑ Target higher':'↓ Target lower';
+ return `<div class="sp s-${r.s}"><div class="lab"><span>${s.l}</span><span class="dir">${dir}</span></div><div class="trk"><i style="width:${pct}%"></i><b style="left:${pct}%"></b></div><div class="val"><strong>${esc(s.f(g[s.k]))}</strong><em>${word}</em></div></div>`;
+}
+function renderGuesses(){
+ const st=G(),t=CARS[st.t];
+ $('guesses').innerHTML=st.g.length?st.g.map((gi,i)=>({gi,i})).reverse().map(({gi,i})=>{const c=CARS[gi];
+  return `<article class="g${gi===st.t?' win':''}"><div class="gh"><span class="num">${i+1}</span><div><h3>${esc(c.n)}</h3><small>${fmtYears(c)}</small></div></div><div class="grid">${SPECS.map(s=>tile(s,c,t)).join('')}</div></article>`}).join('')
+  :'<p class="empty">No guesses yet. Start with any car you know; its specs will steer you toward the mystery car.</p>';
+}
+const LV=[[262,0,640],[214,0,640],[200,0,640],[186,0,640],[186,0,556],[186,100,556],[170,100,540],[156,124,520],[142,144,500],[128,164,480]];
+const wave=(L,R,y)=>{const n=Math.max(1,Math.round((R-L)/36)),w=(R-L)/n;let d='';for(let i=0;i<n;i++){const a=R-i*w;d+=` Q${(a-w/2).toFixed(1)},${y+(i%2?-5:5)} ${(a-w).toFixed(1)},${y}`}return d};
+function lift(k,done){
+ const [y,L,R]=LV[Math.min(k,LV.length-1)],cover=`M${L},0H${R}V${y}${wave(L,R,y)}Z`;
+ $('coverP').setAttribute('d',cover);
+ $('revealP').setAttribute('d','M-10,-10H650V272H-10Z'+(done?'':' '+cover));
+ const edge=k?`M${R},${y}${wave(L,R,y)}`+(L>0?` M${L},0V${y}`:'')+(R<640?` M${R},0V${y}`:''):'';
+ $('hemP').setAttribute('d',edge);$('hemS').setAttribute('d',edge);
+ $('hemG').style.opacity=done?0:1;
+}
+function renderStage(animate){
+ const st=G(),bl=$('blanket'),car=$('car'),stg=$('stage'),c=CARS[st.t],key=mode+st.t;
+ if(!animate)stg.classList.add('instant');
+ if(car.dataset.k!==key){car.innerHTML=carSVG(c);car.dataset.k=key}
+ car.classList.add('on');
+ lift(st.g.length,st.done);
+ if(st.done){bl.classList.add('off');
+  $('plate').innerHTML=`<b>${esc(c.n)}</b>${fmtYears(c)} · ${esc(c.country)}`}
+ else{bl.classList.remove('off');
+  $('plate').innerHTML=''}
+ $('plate').hidden=!st.done;
+ if(!animate){stg.getBoundingClientRect();requestAnimationFrame(()=>stg.classList.remove('instant'))}
+}
+function renderPanel(){
+ const st=G(),n=st.g.length;
+ $('panel').classList.toggle('done',st.done);
+ $('ptitle').textContent=mode==='daily'?`Daily challenge #${dayNo()}`:'Unlimited';
+ $('attL').textContent=mode==='daily'?"Today's attempts":'Attempts';
+ $('attN').textContent=n+' / '+MAX;$('attB').style.width=n/MAX*100+'%';
+ $('mDaily').classList.toggle('on',mode==='daily');$('mUnl').classList.toggle('on',mode!=='daily');
+ $('bNext').style.display=mode==='daily'?'none':'';
+ if(st.done){const c=CARS[st.t];
+  $('rTitle').textContent=st.won?(n===1?'Hole in one. First try!':`Got it in ${n}!`):'Out of tries.';
+  $('rSub').textContent=(st.won?'The car was the ':'It was the ')+c.n+' ('+fmtYears(c)+').'+(mode==='daily'?' Next car in '+left()+'.':'');
+ }
+ $('uMet').classList.toggle('on',!set.imp);$('uImp').classList.toggle('on',set.imp);
+}
+const left=()=>{const d=new Date(),m=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)-d;const h=Math.floor(m/36e5),mi=Math.floor(m%36e5/6e4),s=Math.floor(m%6e4/1e3);return `${h}h ${String(mi).padStart(2,'0')}m ${String(s).padStart(2,'0')}s`};
+function render(animate){renderPanel();renderGuesses();renderStage(animate)}
+const save=()=>sv('carle-daily',daily);
+let toastT;
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),1800)};
+function guess(i){
+ const st=G();if(st.done)return;
+ if(st.g.includes(i)){toast('Already guessed');return}
+ st.g.push(i);
+ const bl=$('blanket');bl.classList.remove('tug');void bl.getBoundingClientRect();bl.classList.add('tug');
+ if(i===st.t||st.g.length>=MAX){st.done=true;st.won=i===st.t;
+  if(mode==='daily'){stats.played++;if(st.won){stats.wins++;stats.cur++;stats.dist[st.g.length-1]++;stats.max=Math.max(stats.max,stats.cur)}else stats.cur=0;sv('carle-stats',stats)}}
+ if(mode==='daily')save();
+ $('q').value='';$('sug').innerHTML='';
+ render(true);
+ if(st.done)setTimeout(()=>{if(mode==='daily')openOv('ovStats')},2600);
+}
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const IDX=CARS.map(c=>norm(c.n+' '+c.y0+' '+c.body));
+let hl=0,matches=[];
+function suggest(){
+ const q=norm($('q').value),st=G();
+ if(!q){matches=[];$('sug').innerHTML='';return}
+ const toks=q.split(' ');
+ matches=CARS.map((c,i)=>i).filter(i=>!st.g.includes(i)&&toks.every(t=>IDX[i].includes(t))).slice(0,8);
+ hl=0;drawSug();
+}
+const drawSug=()=>{$('sug').innerHTML=matches.map((i,k)=>`<li role="option" data-i="${i}" class="${k===hl?'hl':''}">${esc(CARS[i].n)}<span>${fmtYears(CARS[i])}</span></li>`).join('')};
+function submit(){
+ const q=norm($('q').value);if(!q)return;
+ const exact=CARS.findIndex(c=>norm(c.n)===q);
+ if(exact>=0)return guess(exact);
+ if(matches.length)return guess(matches[hl]);
+ toast('Pick a car from the list');
+}
+$('q').addEventListener('input',suggest);
+$('q').addEventListener('keydown',e=>{
+ if(e.key==='ArrowDown'&&matches.length){hl=(hl+1)%matches.length;drawSug();e.preventDefault()}
+ else if(e.key==='ArrowUp'&&matches.length){hl=(hl-1+matches.length)%matches.length;drawSug();e.preventDefault()}
+ else if(e.key==='Enter'){e.preventDefault();submit()}
+ else if(e.key==='Escape'){matches=[];$('sug').innerHTML=''}});
+$('sug').addEventListener('mousedown',e=>{const li=e.target.closest('li');if(li){e.preventDefault();guess(+li.dataset.i)}});
+$('q').addEventListener('blur',()=>setTimeout(()=>{$('sug').innerHTML=''},120));
+$('go').addEventListener('click',submit);
+const setMode=m=>{if(m===mode)return;mode=m;$('q').value='';$('sug').innerHTML='';render(false)};
+$('mDaily').addEventListener('click',()=>setMode('daily'));
+$('mUnl').addEventListener('click',()=>setMode('unl'));
+$('bNext').addEventListener('click',()=>{unl=newUnl();render(false);$('q').focus()});
+const openOv=id=>{if(id==='ovStats')drawStats();$(id).classList.add('open')};
+document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o||e.target.hasAttribute('data-close'))o.classList.remove('open')}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.ov.open').forEach(o=>o.classList.remove('open'))});
+$('bHelp').addEventListener('click',()=>openOv('ovHelp'));
+$('bStats').addEventListener('click',()=>openOv('ovStats'));
+$('bStats2').addEventListener('click',()=>openOv('ovStats'));
+$('bSet').addEventListener('click',()=>openOv('ovSet'));
+$('uMet').addEventListener('click',()=>{set.imp=false;sv('carle-set',set);render(false)});
+$('uImp').addEventListener('click',()=>{set.imp=true;sv('carle-set',set);render(false)});
+$('bReset').addEventListener('click',e=>{const b=e.currentTarget;if(b.dataset.arm){stats={played:0,wins:0,cur:0,max:0,dist:Array(MAX).fill(0)};sv('carle-stats',stats);b.textContent='Reset';delete b.dataset.arm;toast('Statistics cleared')}else{b.dataset.arm=1;b.textContent='Tap again to confirm'}});
+function drawStats(){
+ const pct=stats.played?Math.round(stats.wins/stats.played*100):0;
+ $('sNums').innerHTML=[[stats.played,'Played'],[pct,'Win %'],[stats.cur,'Streak'],[stats.max,'Best streak']].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('');
+ const mx=Math.max(1,...stats.dist),mine=daily.done&&daily.won?daily.g.length-1:-1;
+ $('sDist').innerHTML=stats.dist.map((v,i)=>`<div><span style="width:22px">${i+1}</span><i class="${i===mine?'me':''}" style="width:${Math.max(8,v/mx*100)}%">${v}</i></div>`).join('');
+ $('sNext').textContent=daily.done?'Next daily car in '+left()+'.':'Today\'s car is still under wraps.';
+}
+setInterval(()=>{if(G().done&&mode==='daily')$('rSub').textContent=$('rSub').textContent.replace(/Next car in .*$/,'Next car in '+left()+'.');if($('ovStats').classList.contains('open')&&daily.done)$('sNext').textContent='Next daily car in '+left()+'.'},1000);
+render(false);
+}
+</script>
+</body>
+</html>
