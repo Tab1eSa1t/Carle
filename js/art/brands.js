@@ -62,11 +62,14 @@ export const BRANDS = {
  'BYD':{g:'none',l:'slim',rim:'turbine'},
  'Xiaomi':{g:'none',l:'slim',rim:'turbine',cal:'#f2c200'},
  'Lada':{g:'bar',l:'round',rim:'five'},
- 'Shelby':{g:'mesh',l:'round',rim:'five',ex:'stripe'}
+ 'Shelby':{g:'mesh',l:'round',rim:'five',ex:'stripe'},
+ 'MG':{g:'chrome',l:'round',rim:'wire'},
+ 'Pontiac':{g:'slots',l:'square',rim:'five',ex:'stripe'},
+ 'Hummer':{g:'slots',l:'round',rim:'five'}
 };
 
 // Cars that had pop-up headlights.
-export const POPUP_LIGHTS = /MX-5 Miata NA|RX-7|AE86|NSX NA1|F40|Testarossa|Countach|Corvette C2|Corvette C3|Diablo|2000GT|MR2|XJ220|3000GT|Calibra/;
+export const POPUP_LIGHTS = /MX-5 Miata NA|RX-7|AE86|NSX NA1|F40|Testarossa|Countach|Corvette C2|Corvette C3|Diablo|2000GT|MR2|XJ220|3000GT|Calibra|944|Supra A70|Corvette C4|Trans Am|Esprit/;
 
 const DEFAULT_LOOK = { g: 'mesh', l: 'slim', rim: 'five' };
 

@@ -21,7 +21,7 @@ export const PROFILES = {
 export const WINDOW_TOP = {sedan:111,coupe:112,sup:120,hatch:106,wagon:108,suv:88,conv:146,pick:92,p911:106,wedge:120,box:92,mini:108};
 
 // Pick the drawing profile that suits a car.
-const BOXY_OFFROADERS = /Wrangler|Defender|G63|G 500|Bronco|Jimny|Land Cruiser 70|Niva/;
+const BOXY_OFFROADERS = /Wrangler|Defender|G63|G 500|Bronco|Jimny|Land Cruiser 70|Niva|Hummer H1|Cherokee XJ|Pajero/;
 const BY_BODY = { Sedan: 'sedan', Hatchback: 'hatch', Wagon: 'wagon', SUV: 'suv', Convertible: 'conv', Pickup: 'pick' };
 
 export function pickProfile(car) {
