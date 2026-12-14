@@ -5,30 +5,32 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Carle</title>
 <meta name="description" content="Carle is a daily car guessing game in the spirit of Wordle. Guess a car and see how close its specs are to the mystery car.">
+<meta name="theme-color" content="#2f6f78">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%232f6f78'/%3E%3Ccircle cx='20' cy='20' r='14' fill='%23f0a63c'/%3E%3Cpath d='M4 19h32v2H4zM4 24h32v2.6H4zM4 29h32v3.2H4z' fill='%232f6f78'/%3E%3C/svg%3E">
 <!-- Vercel Web Analytics (only served on Vercel) -->
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
 <script defer src="/_vercel/insights/script.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Barlow+Condensed:wght@600;700&family=Dela+Gothic+One&display=swap">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <header><div class="wrap">
-  <div class="logo"><i><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#ec6a2b" stroke-width="2.2" stroke-linecap="round"><path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/></svg></i>CARLE</div>
+  <div class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#f0a63c"/><path d="M0 16h40v1.6H0z M0 21h40v2.4H0z M0 26.4h40v3.2H0z M0 32.4h40v4H0z" fill="#2f6f78"/></svg>CARLE</div>
+  <div class="seg" role="tablist"><button id="mDaily" class="on">Daily</button><button id="mUnl">Unlimited</button></div>
   <nav>
-    <button id="bHelp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.5M12 17h.01" stroke-linecap="round"/></svg><span>How to Play</span></button>
-    <button id="bStats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4v16h16M8 16v-5M12 16V7M16 16v-3"/></svg><span>Stats</span></button>
-    <button id="bSet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 14.1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3.2V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Settings</span></button>
+    <button id="bHelp" aria-label="How to play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.5M12 17h.01" stroke-linecap="round"/></svg><span>How to Play</span></button>
+    <button id="bStats" aria-label="Stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4v16h16M8 16v-5M12 16V7M16 16v-3"/></svg><span>Stats</span></button>
+    <button id="bSet" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 14.1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3.2V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Settings</span></button>
   </nav>
 </div></header>
 
-<main class="wrap">
-  <div class="modes"><div class="seg" role="tablist"><button id="mDaily" class="on">Daily</button><button id="mUnl">Unlimited</button></div></div>
-
-  <div class="play">
+<main>
   <section class="stage" id="stage">
-    <h1>Guess the car.<small>Identify the mystery car from its specs.</small></h1>
-    <div class="plate" id="plate" hidden></div>
+    <div class="wrap sky">
+      <h1>Guess the car.<small>Identify the mystery car from its specs.</small></h1>
+      <div class="plate" id="plate" hidden></div>
+    </div>
     <svg viewBox="0 -22 640 284" role="img" aria-label="Mystery car covered by a white blanket">
       <defs>
         <pattern id="rule" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="2.4" fill="#dcc596"/></pattern>
@@ -36,7 +38,7 @@
         <clipPath id="reveal"><path id="revealP" clip-rule="evenodd" d="M-10,-10H650V272H-10Z M0,0H640V262H0Z"/></clipPath>
         <clipPath id="sheetClip"><path id="sheetClipP"/></clipPath>
       </defs>
-      <g id="scene"><circle cx="430" cy="146" r="122" fill="#f0a63c"/><path d="M300,62H560V64.5H300Z M300,80H560V83.5H300Z M300,97H560V101.5H300Z M300,113H560V118.5H300Z M300,128H560V134.5H300Z M300,142H560V149.5H300Z M300,155H560V163.5H300Z" fill="#2f6f78"/><rect x="-2000" y="200" width="4640" height="100" fill="#f6e3bd"/></g>
+      <g id="scene"><path d="M322.7,204A122,122 0 1 1 537.3,204Z" fill="#f0a63c"/><path d="M300,62H560V64.5H300Z M300,80H560V83.5H300Z M300,97H560V101.5H300Z M300,113H560V118.5H300Z M300,128H560V134.5H300Z M300,142H560V149.5H300Z M300,155H560V163.5H300Z" fill="#2f6f78"/><rect x="-2000" y="200" width="4640" height="100" fill="#f6e3bd"/></g>
       <g id="car" clip-path="url(#reveal)"></g>
       <g id="blanket" clip-path="url(#cover)">
         <g id="tyres"></g>
@@ -48,7 +50,8 @@
     </svg>
   </section>
 
-  <section class="card" id="panel">
+  <div class="wrap">
+  <section class="panel" id="panel">
     <h2 id="ptitle">Daily challenge</h2>
     <div class="row">
       <div class="field">
@@ -62,10 +65,10 @@
     <div class="att"><span id="attL">Today's attempts</span><b id="attN">0 / 10</b></div>
     <div class="bar"><i id="attB" style="width:0"></i></div>
   </section>
-  </div>
 
-  <div class="legend"><span style="--c:var(--hit)">Match</span><span style="--c:var(--close)">Close</span><span style="--c:#4a4d57">Different</span></div>
+  <div class="legend"><span style="--c:var(--hit)">Match</span><span style="--c:var(--close)">Close</span><span class="miss">Different</span></div>
   <section id="guesses"></section>
+  </div>
 </main>
 <footer>Specs are approximate factory figures for each model's typical version.</footer>
 
@@ -73,8 +76,8 @@
   <h2>How to play</h2>
   <p>Guess the mystery car in 10 tries. Every guess shows its specs compared with the hidden car:</p>
   <ul>
-    <li><b style="color:var(--hit)">Green</b> means the spec matches exactly.</li>
-    <li><b style="color:var(--close)">Amber</b> means close: within 3 years, 10% power or torque, 0.4 L, 2 cylinders, 0.5 s, 15 km/h, or the same continent.</li>
+    <li><b class="chip hit">Green</b> means the spec matches exactly.</li>
+    <li><b class="chip close">Amber</b> means close: within 3 years, 10% power or torque, 0.4 L, 2 cylinders, 0.5 s, 15 km/h, or the same continent.</li>
     <li>Arrows tell you whether the target figure is higher or lower.</li>
     <li>The slider shows where the value sits among every car in the game.</li>
     <li>Every wrong guess lifts the blanket a little more: wheels first, then the lights, then the roofline.</li>
@@ -82,8 +85,8 @@
   <p>Solve it, or run out of tries, and the blanket comes off. A new daily car arrives at midnight; Unlimited lets you keep playing.</p>
 </div></div>
 <div class="ov" id="ovStats"><div class="modal"><button class="x" data-close>&times;</button>
-  <h2>Daily statistics</h2><div class="stats" id="sNums"></div><h3 style="margin:0 0 8px;font-size:16px">Guess distribution</h3><div class="dist" id="sDist"></div>
-  <p id="sNext" style="margin-top:18px"></p>
+  <h2>Daily statistics</h2><div class="stats" id="sNums"></div><h3>Guess distribution</h3><div class="dist" id="sDist"></div>
+  <p id="sNext"></p>
 </div></div>
 <div class="ov" id="ovSet"><div class="modal"><button class="x" data-close>&times;</button>
   <h2>Settings</h2>

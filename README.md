@@ -25,7 +25,7 @@ js/art/colours.js     the poster colours
 js/art/drape.js       fits the blanket to the car under it
 js/ui/stage.js        the blanket over the car
 js/ui/panel.js        guess panel and result
-js/ui/guesses.js      guess history tiles
+js/ui/guesses.js      guess history: a small poster and spec tiles per guess
 js/ui/search.js       car search with suggestions
 js/ui/modals.js       how to play, statistics, settings
 js/ui/toast.js        pop-up messages
