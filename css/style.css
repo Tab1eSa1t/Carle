@@ -16,7 +16,15 @@
   --close: var(--sun);
   --display: 'Dela Gothic One', Impact, sans-serif;
   --narrow: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-  --frame: clamp(10px, 1.2vw, 16px); /* sand border around the printed sky */
+  --frame: 10px; /* sand border around the printed sky */ /* sand into sky */ /* sky into paper */
+  --dunes-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 44' preserveAspectRatio='none'%3E%3Cpath d='M-200,60V16C-167,17 -62,21 0,20C62,19 107,9 170,9C233,9 308,22 380,22C452,22 527,11 600,11C673,11 752,23 820,23C888,23 947,11 1010,10C1073,10 1135,20 1200,20C1265,20 1367,13 1400,12V60Z' fill='%23e2b974'/%3E%3Cpath d='M-200,60V30C-167,31 -65,35 0,33C65,32 123,21 190,21C257,21 328,32 400,32C472,32 548,23 620,23C692,23 762,34 830,34C898,34 968,22 1030,22C1092,22 1138,33 1200,33C1262,34 1367,26 1400,25V60Z' fill='%232f6f78'/%3E%3C/svg%3E"); /* sand into sky */
+  --dunes-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 44' preserveAspectRatio='none'%3E%3Cpath d='M-200,60V16C-167,17 -62,21 0,20C62,19 107,9 170,9C233,9 308,22 380,22C452,22 527,11 600,11C673,11 752,23 820,23C888,23 947,11 1010,10C1073,10 1135,20 1200,20C1265,20 1367,13 1400,12V60Z' fill='%23e2b974'/%3E%3Cpath d='M-200,60V30C-167,31 -65,35 0,33C65,32 123,21 190,21C257,21 328,32 400,32C472,32 548,23 620,23C692,23 762,34 830,34C898,34 968,22 1030,22C1092,22 1138,33 1200,33C1262,34 1367,26 1400,25V60Z' fill='%23fffaf0'/%3E%3C/svg%3E"); /* sky into paper */
+}
+
+@media(min-width:1100px) {
+  :root {
+    --frame: 16px;
+  }
 }
 
 * {
@@ -156,12 +164,29 @@ nav svg {
 }
 
 /* ---------- Stage: the car under the blanket ---------- */
+main {
+  position: relative;
+}
+
+/* The sand border beside the scene. It lies on top, which keeps the scene's edges clean. */
+main::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: -80px 0 0;
+  border: solid var(--sand);
+  border-width: 0 var(--frame);
+  pointer-events: none;
+}
+
 .stage {
   position: relative;
-  margin: -1px var(--frame) 0;
-  overflow: hidden;
-  /* Stops just behind the drawn ground, so no sky shows around the sand's edges. */
-  background: linear-gradient(var(--sky) 0 0) top / 100% calc(100% - min(860px, 100vw) * .09) no-repeat;
+  /* Overlaps the header and runs 4px under the side borders below, so no seams show. */
+  margin: -8px calc(var(--frame) - 4px) 0;
+  padding: 8px 4px 0;
+  clip-path: inset(-70px 0 0); /* open at the top, so the blanket can fly off across the header */
+  /* Stops behind the drawn hills, so no sky shows around the sand's edges. */
+  background: linear-gradient(var(--sky) 0 0) top / 100% calc(100% - min(860px, 100vw) * .112) no-repeat;
 }
 
 .sky {
@@ -196,6 +221,24 @@ nav svg {
   height: auto;
   margin: 0 auto;
   overflow: visible;
+  pointer-events: none;
+}
+
+/* Palms stand in the space beside the car, when there is any. */
+#palms, #palms .outer {
+  display: none;
+}
+
+@media(min-width:1100px) {
+  #palms {
+    display: inline;
+  }
+}
+
+@media(min-width:1240px) {
+  #palms .outer {
+    display: inline;
+  }
 }
 
 /* The answer, on a number plate. */
@@ -654,15 +697,11 @@ nav svg {
   background: var(--paper);
 }
 
-/* Title band: sky breaking into ruled lines, like the sun. */
+/* Title band: the sky ending in dunes. */
 .modal h2 {
-  margin: 0 -28px 18px;
-  padding: 20px 72px 44px 28px;
-  background: linear-gradient(var(--paper) 0 0) 0 calc(100% - 18px) / 100% 2px,
-    linear-gradient(var(--paper) 0 0) 0 calc(100% - 10px) / 100% 4px,
-    linear-gradient(var(--paper) 0 0) 0 calc(100% - 2px) / 100% 5px,
-    var(--sky);
-  background-repeat: no-repeat;
+  margin: 0 -28px 14px;
+  padding: 20px 72px 46px 28px;
+  background: var(--dunes-up) bottom -1px center / 100% 30px no-repeat var(--sky);
   color: var(--paper);
   font: 400 28px/1.1 var(--display);
 }
@@ -799,12 +838,13 @@ nav svg {
   opacity: 1;
 }
 
-/* The sand fades back into sky through ruled lines. */
+/* The sand ends in dunes with the sky's blue behind them. */
 footer {
-  margin: 44px var(--frame) var(--frame);
-  padding: 62px 20px 26px;
+  margin: 34px var(--frame) var(--frame);
+  padding: 74px 20px 26px;
   border-radius: 0 0 10px 10px;
-  background: linear-gradient(#0000 0 2px, var(--sky) 2px 4px, #0000 4px 14px, var(--sky) 14px 18px, #0000 18px 26px, var(--sky) 26px 32px, #0000 32px 38px, var(--sky) 38px);
+  background: var(--dunes-down) top / 100% 44px no-repeat,
+    linear-gradient(var(--sky) 0 0) bottom / 100% calc(100% - 36px) no-repeat;
   color: var(--paper);
   font-size: 16px;
   text-align: center;
@@ -870,6 +910,10 @@ footer {
   .sky {
     flex-direction: column;
     gap: 12px;
+  }
+
+  .stage {
+    clip-path: inset(-105px 0 0);
   }
 
   .stage h1 {
