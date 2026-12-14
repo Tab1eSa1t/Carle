@@ -2,6 +2,7 @@
 // every wrong guess and comes off when the game ends.
 import { CARS } from '../data/cars.js';
 import { drawCar } from '../art/draw.js';
+import { drapeOver } from '../art/drape.js';
 import { state, currentGame } from '../state.js';
 import { $, escapeHtml, formatYears } from '../utils.js';
 
@@ -11,6 +12,7 @@ const LIFT = [
   [262, 0, 640], [214, 0, 640], [200, 0, 640], [186, 0, 640], [186, 0, 556],
   [186, 100, 556], [170, 100, 540], [156, 124, 520], [142, 144, 500], [128, 164, 480],
 ];
+
 const OUTSIDE = 'M-10,-10H650V272H-10Z';
 
 // Wavy hem from right to left along y.
@@ -23,6 +25,18 @@ function wavyHem(left, right, y) {
     d += ` Q${(x - width / 2).toFixed(1)},${y + (i % 2 ? -5 : 5)} ${(x - width).toFixed(1)},${y}`;
   }
   return d;
+}
+
+// Cut the blanket to the car on stage.
+function shapeBlanket() {
+  const carLayer = $('car');
+  const drape = drapeOver(carLayer);
+  $('sheetP').setAttribute('d', drape.outline);
+  $('sheetClipP').setAttribute('d', drape.outline);
+  $('foldsP').setAttribute('d', drape.folds);
+
+  // Dark tyres and the floor shadow show under the hem while the car is still covered.
+  $('tyres').innerHTML = [...carLayer.querySelectorAll('.shadow, .tyre')].map(el => el.outerHTML).join('');
 }
 
 function liftBlanket(wrongGuesses, done) {
@@ -54,10 +68,11 @@ export function renderStage(animate) {
 
   if (!animate) stage.classList.add('instant');
 
-  // Only redraw the car when it changes.
+  // Only redraw the car and its blanket when the car changes.
   if (carLayer.dataset.k !== key) {
     carLayer.innerHTML = drawCar(car);
     carLayer.dataset.k = key;
+    shapeBlanket();
   }
   carLayer.classList.add('on');
 

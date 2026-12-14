@@ -18,9 +18,11 @@ js/state.js           daily / unlimited games, stats, settings (saved in localSt
 js/specs.js           the 12 specs and how a guess compares with the mystery car
 js/utils.js           small shared helpers (dates, storage, text)
 js/data/cars.js       the car list
-js/art/profiles.js    body shapes for the car drawings
-js/art/brands.js      per-brand grille, lights and wheel styles
-js/art/draw.js        builds the SVG car
+js/art/shapes.js      the shape of each car, as short lists of points
+js/art/draw.js        draws a car as a retro poster
+js/art/wheels.js      wheel styles
+js/art/colours.js     the poster colours
+js/art/drape.js       fits the blanket to the car under it
 js/ui/stage.js        the blanket over the car
 js/ui/panel.js        guess panel and result
 js/ui/guesses.js      guess history tiles

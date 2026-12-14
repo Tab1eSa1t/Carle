@@ -29,26 +29,22 @@
   <section class="stage" id="stage">
     <h1>Guess the car.<small>Identify the mystery car from its specs.</small></h1>
     <div class="plate" id="plate" hidden></div>
-    <svg viewBox="0 0 640 262" role="img" aria-label="Mystery car covered by a white blanket">
+    <svg viewBox="0 -22 640 284" role="img" aria-label="Mystery car covered by a white blanket">
       <defs>
-        <linearGradient id="sheet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdfdfe"/><stop offset=".6" stop-color="#e7e9ee"/><stop offset="1" stop-color="#bfc4cc"/></linearGradient>
+        <pattern id="rule" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="2.4" fill="#dcc596"/></pattern>
         <clipPath id="cover"><path id="coverP" d="M0,0H640V262H0Z"/></clipPath>
         <clipPath id="reveal"><path id="revealP" clip-rule="evenodd" d="M-10,-10H650V272H-10Z M0,0H640V262H0Z"/></clipPath>
-        <clipPath id="sheetClip"><path d="M58,212 C52,190 60,168 84,160 C120,152 180,148 212,142 C246,110 286,94 330,92 C372,90 410,96 440,116 C466,132 490,146 520,152 C556,158 584,170 588,196 L592,214 C560,220 540,210 520,218 C500,224 480,212 456,221 C420,229 380,214 350,222 C320,230 290,214 260,222 C230,230 200,214 172,221 C140,227 110,212 90,220 C76,224 62,220 58,212 Z"/></clipPath>
-        <radialGradient id="shad"><stop offset="0" stop-color="#000" stop-opacity=".75"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+        <clipPath id="sheetClip"><path id="sheetClipP"/></clipPath>
       </defs>
-      <ellipse cx="322" cy="236" rx="300" ry="16" fill="url(#shad)"/>
+      <g id="scene"><circle cx="430" cy="146" r="122" fill="#f0a63c"/><path d="M300,62H560V64.5H300Z M300,80H560V83.5H300Z M300,97H560V101.5H300Z M300,113H560V118.5H300Z M300,128H560V134.5H300Z M300,142H560V149.5H300Z M300,155H560V163.5H300Z" fill="#2f6f78"/><rect x="-2000" y="200" width="4640" height="100" fill="#f6e3bd"/></g>
       <g id="car" clip-path="url(#reveal)"></g>
       <g id="blanket" clip-path="url(#cover)">
-        <circle cx="165" cy="200" r="34" fill="#0b0b0d"/><circle cx="480" cy="200" r="34" fill="#0b0b0d"/>
-        <path fill="url(#sheet)" d="M58,212 C52,190 60,168 84,160 C120,152 180,148 212,142 C246,110 286,94 330,92 C372,90 410,96 440,116 C466,132 490,146 520,152 C556,158 584,170 588,196 L592,214 C560,220 540,210 520,218 C500,224 480,212 456,221 C420,229 380,214 350,222 C320,230 290,214 260,222 C230,230 200,214 172,221 C140,227 110,212 90,220 C76,224 62,220 58,212 Z"/>
-        <g fill="none" stroke="#aeb4bd" stroke-width="2.2" stroke-linecap="round" opacity=".75">
-          <path d="M120,160 C126,182 116,200 128,220"/><path d="M220,146 C232,172 224,196 236,222"/><path d="M330,96 C318,140 338,182 326,224"/><path d="M440,118 C428,160 448,190 440,222"/><path d="M522,154 C512,180 528,200 518,218"/><path d="M276,112 C272,150 286,186 284,220" opacity=".5"/><path d="M392,96 C396,140 384,180 392,220" opacity=".5"/>
-        </g>
-        <path d="M238,126 C278,102 330,96 384,100" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".9"/>
-        <path d="M86,166 C130,156 180,152 210,148" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+        <g id="tyres"></g>
+        <path id="sheetP" fill="#fffaf0"/>
+        <rect y="166" width="640" height="70" fill="url(#rule)" clip-path="url(#sheetClip)"/>
+        <path id="foldsP" fill="none" stroke="#c9ae78" stroke-width="2.2" stroke-linecap="round"/>
       </g>
-      <g id="hemG" clip-path="url(#sheetClip)"><path id="hemS" fill="none" stroke="#8f96a1" stroke-width="3" opacity=".55" transform="translate(0,4)"/><path id="hemP" fill="none" stroke="#f4f5f8" stroke-width="6" stroke-linecap="round"/></g>
+      <g id="hemG" clip-path="url(#sheetClip)" fill="none" stroke-linecap="round"><path id="hemS" stroke="#1d2740" stroke-width="3" transform="translate(0,4)"/><path id="hemP" stroke="#fffaf0" stroke-width="6"/></g>
     </svg>
   </section>
 
