@@ -6,6 +6,7 @@ const CLASSIC_YEAR = 1975; // older cars get hubcaps unless their shape says oth
 // Gaps per style: [how many, half width in degrees, slant in degrees].
 const GAPS = {
   five: [[5, 24, 0]],
+  six: [[6, 19, 0]],
   y: [[5, 20, 0], [5, 7, 36]],
   multi: [[10, 11, 0]],
   turbine: [[7, 16, 16]],
