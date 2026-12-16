@@ -36,7 +36,7 @@ export function refreshStatsCountdown() {
   }
 }
 
-// onSettingsChange() is called after the units are switched.
+// onSettingsChange() is called after the units or the theme are switched.
 export function initModals(onSettingsChange) {
   const overlays = document.querySelectorAll('.ov');
 
@@ -55,6 +55,11 @@ export function initModals(onSettingsChange) {
 
   $('uMet').addEventListener('click', () => onSettingsChange({ imp: false }));
   $('uImp').addEventListener('click', () => onSettingsChange({ imp: true }));
+  $('tLight').addEventListener('click', () => onSettingsChange({ theme: 'light' }));
+  $('tDark').addEventListener('click', () => onSettingsChange({ theme: 'dark' }));
+  $('bTheme').addEventListener('click', () => {
+    onSettingsChange({ theme: document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark' });
+  });
 
   // Reset needs a second tap to confirm.
   $('bReset').addEventListener('click', e => {

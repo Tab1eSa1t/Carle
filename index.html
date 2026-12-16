@@ -6,22 +6,30 @@
 <title>Carle</title>
 <meta name="description" content="Carle is a daily car guessing game in the spirit of Wordle. Guess a car and see how close its specs are to the mystery car.">
 <meta name="theme-color" content="#2f6f78">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%232f6f78'/%3E%3Ccircle cx='20' cy='20' r='14' fill='%23f0a63c'/%3E%3Cpath d='M4 19h32v2H4zM4 24h32v2.6H4zM4 29h32v3.2H4z' fill='%232f6f78'/%3E%3C/svg%3E">
+<link rel="icon" id="favicon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%232f6f78'/%3E%3Ccircle cx='20' cy='20' r='14' fill='%23f0a63c'/%3E%3Cpath d='M4 19h32v2H4zM4 24h32v2.6H4zM4 29h32v3.2H4z' fill='%232f6f78'/%3E%3C/svg%3E">
 <!-- Vercel Web Analytics (only served on Vercel) -->
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
 <script defer src="/_vercel/insights/script.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Barlow+Condensed:wght@600;700&family=Dela+Gothic+One&display=swap">
+<script>
+  // Light or dark before the first paint: the saved choice, else the system's.
+  try {
+    const saved = (JSON.parse(localStorage.getItem('carle-set')) || {}).theme;
+    document.documentElement.dataset.theme = saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  } catch (e) {}
+</script>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <header><div class="wrap">
-  <div class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#f0a63c"/><path d="M0 16h40v1.6H0z M0 21h40v2.4H0z M0 26.4h40v3.2H0z M0 32.4h40v4H0z" fill="#2f6f78"/></svg>CARLE</div>
-  <div class="seg" role="tablist"><button id="mDaily" class="on">Daily</button><button id="mUnl">Unlimited</button></div>
+  <div class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><circle class="orb" cx="20" cy="20" r="19"/><path d="M0 16h40v1.6H0z M0 21h40v2.4H0z M0 26.4h40v3.2H0z M0 32.4h40v4H0z" class="bars"/></svg>CARLE</div>
+  <div class="seg"><button id="mDaily" class="on">Daily</button><button id="mUnl">Unlimited</button></div>
   <nav>
     <button id="bHelp" aria-label="How to play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.5M12 17h.01" stroke-linecap="round"/></svg><span>How to Play</span></button>
     <button id="bStats" aria-label="Stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4v16h16M8 16v-5M12 16V7M16 16v-3"/></svg><span>Stats</span></button>
     <button id="bSet" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 14.1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3.2V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Settings</span></button>
+    <button id="bTheme" aria-label="Dark mode"><svg class="moon" viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1Z"/></svg><svg class="sunny" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="5"/><path d="M11 1h2v4h-2zM11 19h2v4h-2zM1 11h4v2H1zM19 11h4v2h-4zM4.2 5.6l1.4-1.4 2.8 2.8-1.4 1.4zM15.6 17l1.4-1.4 2.8 2.8-1.4 1.4zM4.2 18.4l2.8-2.8 1.4 1.4-2.8 2.8zM15.6 7l2.8-2.8 1.4 1.4L17 8.4z"/></svg></button>
   </nav>
 </div></header>
 
@@ -37,9 +45,9 @@
         <clipPath id="cover"><path id="coverP" d="M0,0H640V262H0Z"/></clipPath>
         <clipPath id="reveal"><path id="revealP" clip-rule="evenodd" d="M-10,-10H650V272H-10Z M0,0H640V262H0Z"/></clipPath>
         <clipPath id="sheetClip"><path id="sheetClipP"/></clipPath>
-        <g id="palm"><ellipse cx="22" cy="132" rx="20" ry="3" fill="#1d2740"/><path d="M0,0Q12,-36 42,-38L42.7,-33.3L32.5,-33.7L34.6,-26.7L23.2,-29.4L28.9,-20.7L15.2,-22.5L22.9,-15.4L8.4,-12.9L14.6,-8.5L3.4,-1.9ZM0,0Q-12,-34 -44,-32L-44,-27.3L-33.5,-29L-34.5,-21.7L-23.7,-26L-28.4,-16.7L-15.4,-20.3L-22.6,-12.7L-8.4,-11.8L-14.5,-7.3L-3.4,-1.7ZM0,0Q14,-14 30,34L25.2,34.6L21.9,19.7L14.5,21.2L15.9,7.8L7.1,13.4L10.5,1.2L5.5,10.4L6.3,-0.6L9.2,6.5L2.8,1Z" fill="#23505c"/><path d="M-2.6,0C-1,40 6,80 17,132L27,132C14,84 5,42 2.6,0Z" fill="#1d2740"/><path d="M0,24 6,22.6M1.6,44 8,42.4M4.4,64 11.4,62M8,84 15.8,81.8M12.4,104 21,101.6" stroke="#4f6a78" stroke-width="1.6"/><path d="M0,0Q28,-32 62,-8L58.7,-3.8L48.9,-12.4L44.7,-4.1L36.8,-15.6L35.9,-2.3L25.3,-14.5L29,-1.7L14.1,-9.2L18.8,-0.8L4.1,-0.7ZM0,0Q32,-14 52,28L47.1,29.6L42.3,16.2L34.5,20.2L33.4,6.2L25.5,15.6L23.9,0.6L20.4,12.4L13.6,-0.9L14.2,8L3.4,1.4ZM0,0Q-26,-34 -62,-12L-58.9,-7.6L-48.5,-15.7L-44.8,-7L-36,-18L-35.9,-4.8L-24.5,-16.2L-29,-3.7L-13.5,-10.2L-18.8,-2.1L-4.1,-1ZM0,0Q-32,-14 -50,26L-45.1,27.7L-40.9,14.8L-33.2,19L-32.6,5.4L-25,15L-23.6,0.2L-20.4,12.2L-13.6,-1L-14.3,7.9L-3.5,1.4ZM0,0Q-12,-8 -20,40L-15.4,39.9L-14.5,25.1L-7.6,25.1L-10.9,12.5L-1.9,15.5L-7.2,4.6L-0.2,11L-4.1,1.6L-4.7,8.6L-2.1,1.8Z" fill="#1d2740"/></g>
+        <g id="palm"><ellipse class="trunk" cx="22" cy="132" rx="20" ry="3"/><path d="M0,0Q12,-36 42,-38L42.7,-33.3L32.5,-33.7L34.6,-26.7L23.2,-29.4L28.9,-20.7L15.2,-22.5L22.9,-15.4L8.4,-12.9L14.6,-8.5L3.4,-1.9ZM0,0Q-12,-34 -44,-32L-44,-27.3L-33.5,-29L-34.5,-21.7L-23.7,-26L-28.4,-16.7L-15.4,-20.3L-22.6,-12.7L-8.4,-11.8L-14.5,-7.3L-3.4,-1.7ZM0,0Q14,-14 30,34L25.2,34.6L21.9,19.7L14.5,21.2L15.9,7.8L7.1,13.4L10.5,1.2L5.5,10.4L6.3,-0.6L9.2,6.5L2.8,1Z" class="fronds-back"/><path d="M-2.6,0C-1,40 6,80 17,132L27,132C14,84 5,42 2.6,0Z" class="trunk"/><path d="M0,24 6,22.6M1.6,44 8,42.4M4.4,64 11.4,62M8,84 15.8,81.8M12.4,104 21,101.6" class="rings" stroke-width="1.6"/><path d="M0,0Q28,-32 62,-8L58.7,-3.8L48.9,-12.4L44.7,-4.1L36.8,-15.6L35.9,-2.3L25.3,-14.5L29,-1.7L14.1,-9.2L18.8,-0.8L4.1,-0.7ZM0,0Q32,-14 52,28L47.1,29.6L42.3,16.2L34.5,20.2L33.4,6.2L25.5,15.6L23.9,0.6L20.4,12.4L13.6,-0.9L14.2,8L3.4,1.4ZM0,0Q-26,-34 -62,-12L-58.9,-7.6L-48.5,-15.7L-44.8,-7L-36,-18L-35.9,-4.8L-24.5,-16.2L-29,-3.7L-13.5,-10.2L-18.8,-2.1L-4.1,-1ZM0,0Q-32,-14 -50,26L-45.1,27.7L-40.9,14.8L-33.2,19L-32.6,5.4L-25,15L-23.6,0.2L-20.4,12.2L-13.6,-1L-14.3,7.9L-3.5,1.4ZM0,0Q-12,-8 -20,40L-15.4,39.9L-14.5,25.1L-7.6,25.1L-10.9,12.5L-1.9,15.5L-7.2,4.6L-0.2,11L-4.1,1.6L-4.7,8.6L-2.1,1.8Z" class="trunk"/></g>
       </defs>
-      <g id="scene"><path d="M322.7,204A122,122 0 1 1 537.3,204Z" fill="#f0a63c"/><path d="M300,62H560V64.5H300Z M300,80H560V83.5H300Z M300,97H560V101.5H300Z M300,113H560V118.5H300Z M300,128H560V134.5H300Z M300,142H560V149.5H300Z M300,155H560V163.5H300Z" fill="#2f6f78"/><path d="M-1500,210V160C-1447,155 -1280,132 -1180,132C-1080,132 -990,157 -900,158C-810,159 -720,137 -640,138C-560,139 -492,162 -420,162C-348,162 -273,136 -210,136C-147,136 -95,154 -40,160C15,166 75,167 120,170C165,173 180,175 230,178C280,181 365,188 420,188C475,188 513,182 560,176C607,170 653,160 700,152C747,144 788,129 840,130C892,131 943,155 1010,156C1077,157 1155,133 1240,134C1325,135 1427,160 1520,160C1613,160 1697,136 1800,136C1903,136 2083,154 2140,158V210Z" fill="#29626d"/><path d="M-1500,212V150C-1450,154 -1290,171 -1200,172C-1110,173 -1043,155 -960,156C-877,157 -780,176 -700,176C-620,176 -550,159 -480,158C-410,157 -340,170 -280,172C-220,174 -177,166 -120,168C-63,170 0,182 60,186C120,190 178,192 240,194C302,196 373,197 430,196C487,195 528,194 580,190C632,186 687,174 740,170C793,166 843,163 900,164C957,165 1007,179 1080,178C1153,177 1253,158 1340,158C1427,158 1513,176 1600,176C1687,176 1770,161 1860,160C1950,159 2093,170 2140,172V212Z" fill="#235260"/><path d="M-1500,214V184C-1433,182 -1223,173 -1100,174C-977,175 -872,188 -760,188C-648,188 -523,174 -430,172C-337,170 -272,174 -200,178C-128,182 -67,190 0,194C67,198 130,200 200,201C270,202 350,201 420,199C490,197 560,194 620,190C680,186 720,177 780,176C840,175 897,187 980,186C1063,185 1173,172 1280,172C1387,172 1477,187 1620,188C1763,189 2053,178 2140,176V214Z" fill="#e2b974"/><path d="M-1500,320V196C-1425,195 -1193,189 -1050,190C-907,191 -765,200 -640,200C-515,200 -392,190 -300,188C-208,186 -150,188 -90,190C-30,193 -8,201 60,203C128,206 237,205 320,205C403,205 498,206 560,204C622,202 647,197 690,194C733,191 758,185 820,186C882,187 960,197 1060,198C1160,199 1297,190 1420,190C1543,190 1680,200 1800,200C1920,200 2083,193 2140,192V320Z" fill="#f6e3bd"/></g>
+      <g id="scene"><path d="M322.7,204A122,122 0 1 1 537.3,204Z" class="orb"/><path d="M300,62H560V64.5H300Z M300,80H560V83.5H300Z M300,97H560V101.5H300Z M300,113H560V118.5H300Z M300,128H560V134.5H300Z M300,142H560V149.5H300Z M300,155H560V163.5H300Z" class="bars"/><path d="M-1500,210V160C-1447,155 -1280,132 -1180,132C-1080,132 -990,157 -900,158C-810,159 -720,137 -640,138C-560,139 -492,162 -420,162C-348,162 -273,136 -210,136C-147,136 -95,154 -40,160C15,166 75,167 120,170C165,173 180,175 230,178C280,181 365,188 420,188C475,188 513,182 560,176C607,170 653,160 700,152C747,144 788,129 840,130C892,131 943,155 1010,156C1077,157 1155,133 1240,134C1325,135 1427,160 1520,160C1613,160 1697,136 1800,136C1903,136 2083,154 2140,158V210Z" class="far"/><path d="M-1500,212V150C-1450,154 -1290,171 -1200,172C-1110,173 -1043,155 -960,156C-877,157 -780,176 -700,176C-620,176 -550,159 -480,158C-410,157 -340,170 -280,172C-220,174 -177,166 -120,168C-63,170 0,182 60,186C120,190 178,192 240,194C302,196 373,197 430,196C487,195 528,194 580,190C632,186 687,174 740,170C793,166 843,163 900,164C957,165 1007,179 1080,178C1153,177 1253,158 1340,158C1427,158 1513,176 1600,176C1687,176 1770,161 1860,160C1950,159 2093,170 2140,172V212Z" class="near"/><path d="M-1500,214V184C-1433,182 -1223,173 -1100,174C-977,175 -872,188 -760,188C-648,188 -523,174 -430,172C-337,170 -272,174 -200,178C-128,182 -67,190 0,194C67,198 130,200 200,201C270,202 350,201 420,199C490,197 560,194 620,190C680,186 720,177 780,176C840,175 897,187 980,186C1063,185 1173,172 1280,172C1387,172 1477,187 1620,188C1763,189 2053,178 2140,176V214Z" class="dune"/><path d="M-1500,320V196C-1425,195 -1193,189 -1050,190C-907,191 -765,200 -640,200C-515,200 -392,190 -300,188C-208,186 -150,188 -90,190C-30,193 -8,201 60,203C128,206 237,205 320,205C403,205 498,206 560,204C622,202 647,197 690,194C733,191 758,185 820,186C882,187 960,197 1060,198C1160,199 1297,190 1420,190C1543,190 1680,200 1800,200C1920,200 2083,193 2140,192V320Z" class="ground"/></g>
       <g id="palms"><g class="outer"><use href="#palm" transform="translate(-106,58) scale(1.06)"/><use href="#palm" transform="translate(768,44) scale(-1.16,1.16)"/><use href="#palm" transform="translate(-244,92) scale(-.78,.78)"/><use href="#palm" transform="translate(912,84) scale(.8)"/></g><use href="#palm" transform="translate(-30,118) scale(-.68,.68)"/><use href="#palm" transform="translate(690,122) scale(.62)"/></g><!-- palms end -->
       <g id="car" clip-path="url(#reveal)"></g>
       <g id="blanket" clip-path="url(#cover)">
@@ -68,11 +76,13 @@
     <div class="bar"><i id="attB" style="width:0"></i></div>
   </section>
 
-  <div class="legend"><span style="--c:var(--hit)">Match</span><span style="--c:var(--close)">Close</span><span class="miss">Different</span></div>
   <section id="guesses"></section>
   </div>
 </main>
-<footer>Specs are approximate factory figures for each model's typical version.</footer>
+<footer>
+  <div class="legend"><span style="--c:var(--hit)">Match</span><span style="--c:var(--close)">Close</span><span class="miss">Different</span></div>
+  <p>Specs are approximate factory figures for each model's typical version.</p>
+</footer>
 
 <div class="ov" id="ovHelp"><div class="modal"><button class="x" data-close>&times;</button>
   <h2>How to play</h2>
@@ -92,6 +102,7 @@
 </div></div>
 <div class="ov" id="ovSet"><div class="modal"><button class="x" data-close>&times;</button>
   <h2>Settings</h2>
+  <div class="opt"><div>Theme<small>Light or dark colours</small></div><div class="seg"><button id="tLight">Light</button><button id="tDark">Dark</button></div></div>
   <div class="opt"><div>Units<small>Torque and top speed in metric or imperial</small></div><div class="seg"><button id="uMet">Metric</button><button id="uImp">Imperial</button></div></div>
   <div class="opt"><div>Reset statistics<small>Clears daily streaks and distribution</small></div><button class="btn" id="bReset">Reset</button></div>
 </div></div>

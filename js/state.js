@@ -35,7 +35,7 @@ export const state = {
   daily: loadDaily(),
   unlimited: newGame(randomCar()),
   stats: load(KEYS.stats, freshStats()),
-  settings: load(KEYS.settings, { imp: false }), // imp: imperial units
+  settings: load(KEYS.settings, { imp: false }), // imp: imperial units; theme: 'light' or 'dark' once chosen
 };
 
 export const isDaily = () => state.mode === 'daily';

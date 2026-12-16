@@ -5,18 +5,31 @@
 :root {
   color-scheme: light;
   --sky: #2f6f78;
-  --sand: #f6e3bd;
-  --paper: #fffaf0;
-  --ink: #1d2740;
+  --sand: #f6e3bd;  /* page and empty tiles */
+  --paper: #fffaf0; /* cards, fields and windows */
+  --ink: #1d2740;   /* text */
+  --mut: #53565f;
+  --rule: #dcc596;
+  --line: #b39a68;
+  --cream: #fffaf0; /* text on the sky, green and red, in both themes */
+  --navy: #1d2740;  /* text on amber, in both themes */
   --sun: #f0a63c;
   --red: #d33d25;
-  --rule: #dcc596;
-  --mut: #53565f;
   --hit: #2b7448;
   --close: var(--sun);
+  --seg: var(--navy);
+  --shade: #1d2740cc;
+  /* the scene behind the car */
+  --orb: var(--sun);
+  --far: #29626d;
+  --near: #235260;
+  --dune: #e2b974;
+  --trunk: #1d2740;
+  --fronds-back: #23505c;
+  --rings: #4f6a78;
   --display: 'Dela Gothic One', Impact, sans-serif;
   --narrow: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-  --frame: 10px; /* sand border around the printed sky */ /* sand into sky */ /* sky into paper */
+  --frame: 10px; /* sand border around the printed sky */
   --dunes-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 44' preserveAspectRatio='none'%3E%3Cpath d='M-200,60V16C-167,17 -62,21 0,20C62,19 107,9 170,9C233,9 308,22 380,22C452,22 527,11 600,11C673,11 752,23 820,23C888,23 947,11 1010,10C1073,10 1135,20 1200,20C1265,20 1367,13 1400,12V60Z' fill='%23e2b974'/%3E%3Cpath d='M-200,60V30C-167,31 -65,35 0,33C65,32 123,21 190,21C257,21 328,32 400,32C472,32 548,23 620,23C692,23 762,34 830,34C898,34 968,22 1030,22C1092,22 1138,33 1200,33C1262,34 1367,26 1400,25V60Z' fill='%232f6f78'/%3E%3C/svg%3E"); /* sand into sky */
   --dunes-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 44' preserveAspectRatio='none'%3E%3Cpath d='M-200,60V16C-167,17 -62,21 0,20C62,19 107,9 170,9C233,9 308,22 380,22C452,22 527,11 600,11C673,11 752,23 820,23C888,23 947,11 1010,10C1073,10 1135,20 1200,20C1265,20 1367,13 1400,12V60Z' fill='%23e2b974'/%3E%3Cpath d='M-200,60V30C-167,31 -65,35 0,33C65,32 123,21 190,21C257,21 328,32 400,32C472,32 548,23 620,23C692,23 762,34 830,34C898,34 968,22 1030,22C1092,22 1138,33 1200,33C1262,34 1367,26 1400,25V60Z' fill='%23fffaf0'/%3E%3C/svg%3E"); /* sky into paper */
 }
@@ -25,6 +38,29 @@
   :root {
     --frame: 16px;
   }
+}
+
+/* Night: the same poster at dusk, violet, with a striped moon. */
+:root[data-theme=dark] {
+  color-scheme: dark;
+  --sky: #2b2550;
+  --sand: #15121f;
+  --paper: #201b2e;
+  --ink: #f0e8da;
+  --mut: #b2a8c2;
+  --rule: #322a45;
+  --line: #5a4f72;
+  --seg: #0e0b18;
+  --shade: #000000cc;
+  --orb: #efe0bb;
+  --far: #241f45;
+  --near: #1d1939;
+  --dune: #5a4a72;
+  --trunk: #0e0b18;
+  --fronds-back: #221d40;
+  --rings: #3d3666;
+  --dunes-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 44' preserveAspectRatio='none'%3E%3Cpath d='M-200,60V16C-167,17 -62,21 0,20C62,19 107,9 170,9C233,9 308,22 380,22C452,22 527,11 600,11C673,11 752,23 820,23C888,23 947,11 1010,10C1073,10 1135,20 1200,20C1265,20 1367,13 1400,12V60Z' fill='%235a4a72'/%3E%3Cpath d='M-200,60V30C-167,31 -65,35 0,33C65,32 123,21 190,21C257,21 328,32 400,32C472,32 548,23 620,23C692,23 762,34 830,34C898,34 968,22 1030,22C1092,22 1138,33 1200,33C1262,34 1367,26 1400,25V60Z' fill='%232b2550'/%3E%3C/svg%3E");
+  --dunes-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 44' preserveAspectRatio='none'%3E%3Cpath d='M-200,60V16C-167,17 -62,21 0,20C62,19 107,9 170,9C233,9 308,22 380,22C452,22 527,11 600,11C673,11 752,23 820,23C888,23 947,11 1010,10C1073,10 1135,20 1200,20C1265,20 1367,13 1400,12V60Z' fill='%235a4a72'/%3E%3Cpath d='M-200,60V30C-167,31 -65,35 0,33C65,32 123,21 190,21C257,21 328,32 400,32C472,32 548,23 620,23C692,23 762,34 830,34C898,34 968,22 1030,22C1092,22 1138,33 1200,33C1262,34 1367,26 1400,25V60Z' fill='%23201b2e'/%3E%3C/svg%3E");
 }
 
 * {
@@ -37,7 +73,7 @@ html, body {
 }
 
 html {
-  scrollbar-color: #b39a68 var(--sand);
+  scrollbar-color: var(--line) var(--sand);
 }
 
 body {
@@ -59,7 +95,7 @@ button:focus-visible, input:focus-visible {
 }
 
 header button:focus-visible, .x:focus-visible {
-  outline-color: var(--paper);
+  outline-color: var(--cream);
 }
 
 ::selection {
@@ -84,7 +120,7 @@ header {
   margin: var(--frame) var(--frame) 0;
   border-radius: 10px 10px 0 0;
   background: var(--sky);
-  color: var(--paper);
+  color: var(--cream);
 }
 
 header .wrap {
@@ -140,13 +176,43 @@ nav svg {
   height: 24px;
 }
 
-/* ---------- Two-way switch (Daily / Unlimited, units) ---------- */
+#bTheme .moon, [data-theme=dark] #bTheme .sunny {
+  display: block;
+}
+
+[data-theme=dark] #bTheme .moon {
+  display: none;
+}
+
+/* ---------- Two-way switch (Daily / Unlimited, units, theme) ---------- */
+/* Two equal halves; the amber pill slides to the chosen one. */
 .seg {
-  display: inline-flex;
+  display: inline-grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  position: relative;
+  isolation: isolate;
   padding: 4px;
   border-radius: 8px;
-  background: var(--ink);
-  color: var(--sand);
+  background: var(--seg);
+  color: var(--cream);
+}
+
+.seg::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  border-radius: 5px;
+  background: var(--sun);
+  transition: transform .32s cubic-bezier(.3,.7,.3,1);
+}
+
+.seg:has(> button:last-child.on)::before {
+  transform: translateX(100%);
 }
 
 .seg button {
@@ -156,11 +222,11 @@ nav svg {
   border-radius: 5px;
   background: none;
   font-weight: 700;
+  transition: color .32s;
 }
 
 .seg button.on {
-  background: var(--sun);
-  color: var(--ink);
+  color: var(--navy);
 }
 
 /* ---------- Stage: the car under the blanket ---------- */
@@ -202,7 +268,7 @@ main::before {
 
 .stage h1 {
   margin: 0;
-  color: var(--paper);
+  color: var(--cream);
   font: 400 clamp(38px, 5.4vw, 68px)/1 var(--display);
   letter-spacing: -.01em;
 }
@@ -223,6 +289,17 @@ main::before {
   overflow: visible;
   pointer-events: none;
 }
+
+/* Scene colours (they follow the theme; the guess posters reuse the scene). */
+.orb { fill: var(--orb); }
+.bars { fill: var(--sky); }
+.far { fill: var(--far); }
+.near { fill: var(--near); }
+.dune { fill: var(--dune); }
+.ground { fill: var(--sand); }
+.trunk { fill: var(--trunk); }
+.fronds-back { fill: var(--fronds-back); }
+.rings { stroke: var(--rings); }
 
 /* Palms stand in the space beside the car, when there is any. */
 #palms, #palms .outer {
@@ -246,8 +323,9 @@ main::before {
   max-width: 420px;
   padding: 9px 18px 10px;
   border-radius: 8px;
-  background: var(--paper);
-  box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 5px var(--ink);
+  background: var(--cream);
+  box-shadow: inset 0 0 0 3px var(--cream), inset 0 0 0 5px var(--navy);
+  color: var(--navy);
   font: 600 18px/1.3 var(--narrow);
   text-align: center;
 }
@@ -359,7 +437,7 @@ main::before {
   border: 0;
   border-radius: 8px;
   background: var(--red);
-  color: var(--paper);
+  color: var(--cream);
   font: 400 20px/1 var(--display);
 }
 
@@ -410,10 +488,11 @@ main::before {
 
 #sug li.hl {
   background: var(--sun);
+  color: var(--navy);
 }
 
 #sug li.hl span {
-  color: var(--ink);
+  color: var(--navy);
 }
 
 .att {
@@ -490,16 +569,17 @@ main::before {
 .btn.pri {
   border-color: var(--red);
   background: var(--red);
-  color: var(--paper);
+  color: var(--cream);
 }
 
-/* ---------- Legend ---------- */
+/* ---------- Colour key, in the footer ---------- */
 .legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 22px;
-  margin-bottom: 14px;
-  font-weight: 600;
+  justify-content: center;
+  gap: 8px 26px;
+  margin-bottom: 12px;
+  font-weight: 700;
 }
 
 .legend span::before {
@@ -511,11 +591,15 @@ main::before {
   border-radius: 3px;
   vertical-align: -3px;
   background: var(--c);
+  box-shadow: 0 0 0 2px var(--cream); /* keeps green visible on the blue */
 }
 
 .legend .miss::before {
   background: var(--sand);
-  box-shadow: inset 0 0 0 2px #b39a68;
+}
+
+footer p {
+  margin: 0;
 }
 
 /* ---------- Guess history: a small poster beside its specs ---------- */
@@ -535,7 +619,7 @@ main::before {
   overflow: hidden;
   border-radius: 4px;
   background: var(--sky);
-  color: var(--paper);
+  color: var(--cream);
 }
 
 .gh svg {
@@ -561,7 +645,7 @@ main::before {
   height: 36px;
   border-radius: 50%;
   background: var(--sun);
-  color: var(--ink);
+  color: var(--navy);
   font: 700 21px/1 var(--narrow);
 }
 
@@ -593,11 +677,12 @@ main::before {
 
 .s-hit {
   background: var(--hit);
-  color: var(--paper);
+  color: var(--cream);
 }
 
 .s-close {
   background: var(--close);
+  color: var(--navy);
 }
 
 .lab {
@@ -679,7 +764,7 @@ main::before {
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background: #1d2740cc;
+  background: var(--shade);
 }
 
 .ov.open {
@@ -702,7 +787,7 @@ main::before {
   margin: 0 -28px 14px;
   padding: 20px 72px 46px 28px;
   background: var(--dunes-up) bottom -1px center / 100% 30px no-repeat var(--sky);
-  color: var(--paper);
+  color: var(--cream);
   font: 400 28px/1.1 var(--display);
 }
 
@@ -726,11 +811,12 @@ main::before {
 
 .chip.hit {
   background: var(--hit);
-  color: var(--paper);
+  color: var(--cream);
 }
 
 .chip.close {
   background: var(--close);
+  color: var(--navy);
 }
 
 .x {
@@ -741,7 +827,7 @@ main::before {
   height: 44px;
   border: 0;
   background: none;
-  color: var(--paper);
+  color: var(--cream);
   font-size: 32px;
   line-height: 1;
 }
@@ -791,6 +877,7 @@ main::before {
 
 .dist i.me {
   background: var(--red);
+  color: var(--cream);
 }
 
 #sNext {
@@ -841,11 +928,11 @@ main::before {
 /* The sand ends in dunes with the sky's blue behind them. */
 footer {
   margin: 34px var(--frame) var(--frame);
-  padding: 74px 20px 26px;
+  padding: 70px 20px 24px;
   border-radius: 0 0 10px 10px;
   background: var(--dunes-down) top / 100% 44px no-repeat,
     linear-gradient(var(--sky) 0 0) bottom / 100% calc(100% - 36px) no-repeat;
-  color: var(--paper);
+  color: var(--cream);
   font-size: 16px;
   text-align: center;
 }
@@ -872,6 +959,21 @@ footer {
   }
 }
 
+/* ---------- Narrower screens: icons in place of the header words ---------- */
+@media(max-width:900px) {
+  nav button {
+    padding: 8px 10px;
+  }
+
+  nav button span {
+    display: none;
+  }
+
+  nav svg {
+    display: block;
+  }
+}
+
 /* ---------- Small screens ---------- */
 @media(max-width:760px) {
   header .wrap, .sky {
@@ -887,24 +989,11 @@ footer {
   header .seg {
     grid-row: 2;
     grid-column: 1 / -1;
-    display: flex;
   }
 
   .seg button {
     flex: 1;
     min-height: 44px;
-  }
-
-  nav button {
-    padding: 8px 10px;
-  }
-
-  nav button span {
-    display: none;
-  }
-
-  nav svg {
-    display: block;
   }
 
   .sky {
@@ -985,6 +1074,34 @@ footer {
   }
 }
 
+/* ---------- Narrow phones: room for the logo and four icons ---------- */
+@media(max-width:400px) {
+  header .wrap {
+    column-gap: 12px;
+  }
+
+  .logo {
+    gap: 9px;
+    font-size: 21px;
+  }
+
+  .logo svg {
+    width: 30px;
+    height: 30px;
+  }
+
+  nav button {
+    padding: 8px 6px;
+  }
+}
+
+/* The smallest phones keep the theme switch in Settings only. */
+@media(max-width:340px) {
+  #bTheme {
+    display: none;
+  }
+}
+
 /* ---------- Reduced motion ---------- */
 @media(prefers-reduced-motion:reduce) {
   #blanket, #car {
@@ -994,5 +1111,9 @@ footer {
 
   #blanket.tug {
     animation: none;
+  }
+
+  .seg::before, .seg button {
+    transition: none;
   }
 }
