@@ -17,6 +17,7 @@
   --red: #d33d25;
   --hit: #2b7448;
   --close: var(--sun);
+  --close-ink: var(--navy); /* text on Close boxes */
   --seg: var(--navy);
   --shade: #1d2740cc;
   /* the scene behind the car */
@@ -51,6 +52,8 @@
   --rule: #322a45;
   --line: #5a4f72;
   --seg: #0e0b18;
+  --close: #a1640c; /* deeper amber, so its text can be white like the other boxes */
+  --close-ink: var(--cream);
   --shade: #000000cc;
   --orb: #efe0bb;
   --far: #241f45;
@@ -682,7 +685,7 @@ footer p {
 
 .s-close {
   background: var(--close);
-  color: var(--navy);
+  color: var(--close-ink);
 }
 
 .lab {
@@ -816,7 +819,7 @@ footer p {
 
 .chip.close {
   background: var(--close);
-  color: var(--navy);
+  color: var(--close-ink);
 }
 
 .x {
