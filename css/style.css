@@ -52,8 +52,7 @@
   --rule: #322a45;
   --line: #5a4f72;
   --seg: #0e0b18;
-  --close: #a1640c; /* deeper amber, so its text can be white like the other boxes */
-  --close-ink: var(--cream);
+  --close-ink: var(--cream); /* white text like the other boxes, on the same amber */
   --shade: #000000cc;
   --orb: #efe0bb;
   --far: #241f45;
