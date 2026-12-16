@@ -608,7 +608,7 @@ footer p {
 .g {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 10px;
+  gap: 4px; /* same as between the spec boxes */
   margin-bottom: 18px;
   padding: 10px;
   border-radius: 10px;
@@ -1041,7 +1041,6 @@ footer {
   }
 
   .g {
-    gap: 6px;
     padding: 6px;
   }
 
