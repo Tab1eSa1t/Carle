@@ -12,7 +12,9 @@ No build step: plain HTML, CSS and JavaScript modules.
 
 ```
 index.html            page markup
+vercel.json           security headers for the live site
 css/style.css         all styles
+js/boot.js            sets light or dark before the page is drawn
 js/main.js            starts the game and handles guesses
 js/state.js           daily / unlimited games, stats, settings (saved in localStorage)
 js/specs.js           the 12 specs and how a guess compares with the mystery car

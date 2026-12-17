@@ -22,10 +22,33 @@ function dailyIndex() {
   return (h >>> 0) % CARS.length;
 }
 
+// Saved data is checked as it loads: anything edited or broken in storage is
+// dropped instead of reaching the page.
+const isCar = i => Number.isInteger(i) && i >= 0 && i < CARS.length;
+const count = n => (Number.isInteger(n) && n >= 0 ? n : 0);
+
 function loadDaily() {
   const saved = load(KEYS.daily, null);
-  if (saved && saved.date === todayKey() && saved.t === dailyIndex()) return saved;
+  const valid = saved && saved.date === todayKey() && saved.t === dailyIndex()
+    && Array.isArray(saved.g) && saved.g.length <= MAX_GUESSES && saved.g.every(isCar);
+  if (valid) return { date: saved.date, t: saved.t, g: saved.g, done: saved.done === true, won: saved.won === true };
   return { date: todayKey(), ...newGame(dailyIndex()) };
+}
+
+function loadStats() {
+  const saved = load(KEYS.stats, null) || {};
+  const dist = Array.isArray(saved.dist) ? saved.dist : [];
+  return {
+    played: count(saved.played), wins: count(saved.wins), cur: count(saved.cur), max: count(saved.max),
+    dist: Array.from({ length: MAX_GUESSES }, (_, i) => count(dist[i])),
+  };
+}
+
+function loadSettings() {
+  const saved = load(KEYS.settings, null) || {};
+  const settings = { imp: saved.imp === true }; // imp: imperial units
+  if (saved.theme === 'light' || saved.theme === 'dark') settings.theme = saved.theme; // once chosen
+  return settings;
 }
 
 const randomCar = () => Math.floor(Math.random() * CARS.length);
@@ -34,8 +57,8 @@ export const state = {
   mode: 'daily',                                 // 'daily' or 'unl'
   daily: loadDaily(),
   unlimited: newGame(randomCar()),
-  stats: load(KEYS.stats, freshStats()),
-  settings: load(KEYS.settings, { imp: false }), // imp: imperial units; theme: 'light' or 'dark' once chosen
+  stats: loadStats(),
+  settings: loadSettings(),
 };
 
 export const isDaily = () => state.mode === 'daily';

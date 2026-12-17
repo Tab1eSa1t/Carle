@@ -2212,5 +2212,4 @@ function bodyType(car) {
   return BY_BODY[car.body] || (car.mid ? 'sup' : 'coupe');
 }
 
-export const hasOwnShape = car => car.n in SHAPES;
 export const shapeOf = car => SHAPES[car.n] || BODIES[bodyType(car)];
