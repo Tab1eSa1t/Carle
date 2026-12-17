@@ -78,7 +78,12 @@ html {
   scrollbar-color: var(--line) var(--sand);
 }
 
+/* A column as tall as the window at least, so the footer sits at the bottom of short pages. */
 body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
   background: var(--sand);
   color: var(--ink);
   font: 500 17px/1.5 Barlow, system-ui, sans-serif;
@@ -178,12 +183,18 @@ nav svg {
   height: 24px;
 }
 
-#bTheme .moon, [data-theme=dark] #bTheme .sunny {
+/* Theme button: always an icon, the moon by day and the sun at night. These rules
+   outrank "nav svg", which shows the other header icons on smaller screens. */
+#bTheme svg {
   display: block;
 }
 
-[data-theme=dark] #bTheme .moon {
+#bTheme .sunny, [data-theme=dark] #bTheme .moon {
   display: none;
+}
+
+[data-theme=dark] #bTheme .sunny {
+  display: block;
 }
 
 /* ---------- Two-way switch (Daily / Unlimited, units, theme) ---------- */
@@ -233,6 +244,7 @@ nav svg {
 
 /* ---------- Stage: the car under the blanket ---------- */
 main {
+  flex: 1 0 auto;
   position: relative;
 }
 
@@ -438,12 +450,16 @@ main::before {
   padding: 0 34px;
   border: 0;
   border-radius: 8px;
-  background: var(--red);
-  color: var(--cream);
+  background: var(--sun);
+  color: var(--navy);
   font: 400 20px/1 var(--display);
 }
 
-#go:hover, .btn.pri:hover {
+#go:hover {
+  background: #df9128;
+}
+
+.btn.pri:hover {
   border-color: #b8311b;
   background: #b8311b;
 }
