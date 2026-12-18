@@ -28,7 +28,8 @@ function specTile(spec, guess, target) {
   // Where the guessed value sits among all cars.
   const [lo, hi] = RANGES[spec.key];
   const pct = Math.max(2, Math.min(98, ((guess[spec.key] - lo) / (hi - lo)) * 100));
-  const hint = direction === 0 ? CHECK + 'Exact' : direction > 0 ? UP + 'Target higher' : DOWN + 'Target lower';
+  const [higher, lower] = spec.hints;
+  const hint = direction === 0 ? CHECK + 'Exact' : direction > 0 ? UP + higher : DOWN + lower;
 
   return `<div class="sp s-${result}">
     <div class="lab"><span>${spec.label}</span><em>${word}</em></div>
