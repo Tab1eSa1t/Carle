@@ -14,6 +14,7 @@ No build step: plain HTML, CSS and JavaScript modules.
 index.html            page markup
 vercel.json           security headers for the live site
 css/style.css         all styles
+img/preview.png       the picture shown when a link to the game is shared
 js/boot.js            sets light or dark before the page is drawn
 js/main.js            starts the game and handles guesses
 js/state.js           daily / unlimited games, stats, settings (saved in localStorage)
