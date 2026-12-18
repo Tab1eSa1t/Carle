@@ -12,8 +12,14 @@ const newGame = target => ({ t: target, g: [], done: false, won: false });
 
 const freshStats = () => ({ played: 0, wins: 0, cur: 0, max: 0, dist: Array(MAX_GUESSES).fill(0) });
 
-// Same car for everyone on a given day: FNV-1a hash of the date.
+// Days with a car picked by hand, by its name in cars.js.
+const PICKED = { '2026-12-18': 'Audi R8 V10' };
+
+// Same car for everyone on a given day: the picked one, else an FNV-1a hash of the date.
 function dailyIndex() {
+  const picked = CARS.findIndex(c => c.n === PICKED[todayKey()]);
+  if (picked >= 0) return picked;
+
   let h = 2166136261;
   for (const ch of 'carle' + todayKey()) {
     h ^= ch.charCodeAt(0);
